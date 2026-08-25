@@ -2,6 +2,9 @@ package frc.robot.subsystems.superstructure;
 
 import java.util.List;
 
+import frc.lib.io.trigger.CANRangeSensorIO;
+import frc.robot.subsystems.superstructure.SuperstructureConstants.CANRanges.BallTunnel;
+import frc.robot.subsystems.superstructure.SuperstructureConstants.CANRanges.Hopper;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.trajectory.TrajectoryConfig;
 import edu.wpi.first.units.Units;
@@ -42,9 +45,25 @@ public class Superstructure extends SubsystemBase {
 
     public AngularVelocity shooterIncrement = Units.RPM.of(0.0);
 
+
+
+
+    @Override
+    public void periodic() {
+      SuperstructureConstants.CANRanges.update();
+    }
+
     public boolean shouldHeadingLock() {
       return (headingLockToggle && (ControlBoardConstants.mDriverController.x().getAsBoolean() || ControlBoardConstants.mDriverController.b().getAsBoolean()));
     }
+
+    public boolean stuffReady() {
+		  return SuperstructureConstants.CANRanges.Hopper.CAN.getDebounced();
+	  }
+
+	  public boolean stuffDone() {
+		  return SuperstructureConstants.CANRanges.BallTunnel.CAN.getDebounced();
+	  }
 
     public static enum State {
       TUCK,

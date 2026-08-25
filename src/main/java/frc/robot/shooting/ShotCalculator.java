@@ -140,7 +140,6 @@ public class ShotCalculator {
         if (latestParameters != null) {
             return latestParameters;
         }
-        LogUtil.recordTranslation2d("Passing target", new Translation2d(xPassTarget, yPassTarget));
 
         // Calculate estimated pose while accounting for phase delay
         Pose2d estimatedPose = drive.getPose();

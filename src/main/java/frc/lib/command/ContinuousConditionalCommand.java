@@ -1,7 +1,7 @@
 // Copyright (c) 2025-2026 Littleton Robotics
 // http://github.com/Mechanical-Advantage
 
-package frc.lib.util;
+package frc.lib.command;
 
 import static edu.wpi.first.util.ErrorMessages.requireNonNullParam;
 

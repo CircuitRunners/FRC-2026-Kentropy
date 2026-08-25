@@ -20,7 +20,9 @@ public enum Ports {
     SHOOTER_3(17, RobotConstants.superstructureBus),
     SHOOTER_4(18, RobotConstants.superstructureBus),
     HOOD(19, RobotConstants.superstructureBus),
-    PHYSICAL_BUTTON(20, new CANBus("rio"));
+
+    HOPPER_CANRANGE(0, RobotConstants.superstructureBus),
+    TUNNEL_CANRANGE(1, RobotConstants.superstructureBus);
 
 	public final int id;
 	public final CANBus bus;
