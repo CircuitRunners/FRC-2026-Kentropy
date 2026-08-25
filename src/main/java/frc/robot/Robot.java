@@ -4,61 +4,132 @@
 
 package frc.robot;
 
-import com.ctre.phoenix6.HootAutoReplay;
+import java.util.Optional;
 
+import com.ctre.phoenix6.HootAutoReplay;
+import com.ctre.phoenix6.SignalLogger;
+
+import edu.wpi.first.hal.AllianceStationID;
+import edu.wpi.first.units.Units;
+import edu.wpi.first.wpilibj.DataLogManager;
+import edu.wpi.first.wpilibj.DriverStation;
+import edu.wpi.first.wpilibj.DriverStation.Alliance;
+import edu.wpi.first.wpilibj.RobotController;
+import edu.wpi.first.wpilibj.Threads;
 import edu.wpi.first.wpilibj.TimedRobot;
+import edu.wpi.first.wpilibj.Timer;
+import edu.wpi.first.wpilibj.simulation.DriverStationSim;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
+import frc.lib.logging.LogUtil.GcStatsCollector;
+import frc.lib.logging.LoggedTracer;
+import frc.lib.util.Stopwatch;
+import frc.robot.energy.BatteryLogger;
 
 public class Robot extends TimedRobot {
-    private Command m_autonomousCommand;
+    private final RobotContainer mRobotContainer;
+    private Command mAutonomousCommand;
+    public static final Stopwatch autoTimer = new Stopwatch();
 
-    private final RobotContainer m_robotContainer;
+    public static final BatteryLogger batteryLogger = new BatteryLogger();
+    private final BatteryIOInputs batteryInputs = new BatteryIOInputs();
+    private final GcStatsCollector m_gcStatsCollector = new GcStatsCollector();
 
-    /* log and replay timestamp and joystick data */
-    private final HootAutoReplay m_timeAndJoystickReplay = new HootAutoReplay()
-        .withTimestampReplay()
-        .withJoystickReplay();
+    // private AutoModeSelector mAutoModeSelector;
+    // private static String mPreviousAutoName;
 
+
+    private long disabledLoopCount = 0;
     public Robot() {
-        m_robotContainer = new RobotContainer();
+        mRobotContainer = new RobotContainer();
+        DriverStation.silenceJoystickConnectionWarning(true);
+        SignalLogger.enableAutoLogging(false);
+        SignalLogger.stop();
     }
 
     @Override
     public void robotPeriodic() {
-        m_timeAndJoystickReplay.update();
-        CommandScheduler.getInstance().run(); 
+        try {
+			Threads.setCurrentThreadPriority(true, 20);
+
+			double commandSchedulerStart = Timer.getTimestamp();
+            LoggedTracer.reset();
+            //Shooting.mInstance.periodic();
+			SmartDashboard.putNumber("Current Timestamp Seconds", Timer.getFPGATimestamp());
+			CommandScheduler.getInstance().run();
+			double commandSchedulerEnd = Timer.getTimestamp();
+			LoggedTracer.record("Commands");
+			m_gcStatsCollector.update();
+			SmartDashboard.putNumber(
+					"Logged Robot/Loop Cycle Time Milliseconds",
+					(commandSchedulerEnd - commandSchedulerStart) * 1000.0);
+			Threads.setCurrentThreadPriority(false, 0);
+		} catch (Exception e) {
+			SmartDashboard.putString("Error/Last Loop Error/Last Error Message", e.getMessage());
+			SmartDashboard.putNumber("Error/Last Loop Error/Last Error Timestamp", Timer.getFPGATimestamp());
+		}
+
+        // Update RobotContainer dashboard outputs
+        mRobotContainer.updateDashboardOutputs();
+
+        // // Clear shooting parameters
+        // var shotCalculator = mRobotContainer.getShotCalculator();
+        // shotCalculator.clearShootingParameters();
+    } 
+    
+    @Override
+    public void robotInit() {
+        RobotController.setBrownoutVoltage(Units.Volts.of(RobotConstants.kBrownoutVoltage));
+        DataLogManager.start();
     }
 
     @Override
-    public void disabledInit() {}
+    public void disabledInit() {
+        disabledLoopCount = 0;
+    }
 
     @Override
-    public void disabledPeriodic() {}
+    public void disabledPeriodic() {
+        disabledLoopCount++;
+
+        if (DriverStation.getAlliance().isPresent()) {
+			RobotConstants.isRedAlliance = DriverStation.getAlliance().equals(Optional.of(Alliance.Red));
+		} else {
+			RobotConstants.isRedAlliance =
+					DriverStationSim.getAllianceStationId().equals(AllianceStationID.Red1)
+							|| DriverStationSim.getAllianceStationId().equals(AllianceStationID.Red2)
+							|| DriverStationSim.getAllianceStationId().equals(AllianceStationID.Red3);
+		}
+
+        // if (disabledLoopCount % 50 == 0) {
+        // mRobotContainer.zeroIntakeDisabled();
+        // }
+    }
 
     @Override
     public void disabledExit() {}
 
     @Override
     public void autonomousInit() {
-        m_autonomousCommand = m_robotContainer.getAutonomousCommand();
-
-        if (m_autonomousCommand != null) {
-            CommandScheduler.getInstance().schedule(m_autonomousCommand);
-        }
+        DataLogManager.log("Auto Started");
     }
 
     @Override
     public void autonomousPeriodic() {}
 
     @Override
-    public void autonomousExit() {}
+    public void autonomousExit() {
+        mRobotContainer.setDriveDefault();
+    }
 
     @Override
     public void teleopInit() {
-        if (m_autonomousCommand != null) {
-            CommandScheduler.getInstance().cancel(m_autonomousCommand);
+        DataLogManager.log("Teleop Started");
+        if (mAutonomousCommand != null) {
+            mAutonomousCommand.cancel();
         }
+        mRobotContainer.setDriveDefault();
     }
 
     @Override
@@ -80,4 +151,9 @@ public class Robot extends TimedRobot {
 
     @Override
     public void simulationPeriodic() {}
+
+    public static class BatteryIOInputs {
+    public double batteryVoltage = 12.6;
+    public double rioCurrent = 0.0;
+  }
 }

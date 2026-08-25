@@ -6,93 +6,183 @@ package frc.robot;
 
 import static edu.wpi.first.units.Units.*;
 
+import java.util.Optional;
+
 import com.ctre.phoenix6.swerve.SwerveModule.DriveRequestType;
 import com.ctre.phoenix6.swerve.SwerveRequest;
 
+import choreo.auto.AutoFactory;
 import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.wpilibj.DriverStation;
+import edu.wpi.first.wpilibj.DriverStation.Alliance;
+import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import edu.wpi.first.wpilibj2.command.Commands;
+import edu.wpi.first.wpilibj2.command.InstantCommand;
+import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
-
-import frc.robot.generated.TunerConstants;
-import frc.robot.subsystems.CommandSwerveDrivetrain;
+import frc.lib.drive.DriveMaintainingHeading;
+import frc.lib.util.HubShiftUtil;
+import frc.lib.util.TunableNumber;
+import frc.robot.autos.AutoConstants;
+import frc.robot.controlboard.ControlBoard;
+import frc.robot.controlboard.ControlBoardConstants;
+import frc.robot.subsystems.drive.CommandSwerveDrivetrain;
+import frc.robot.subsystems.drive.Drive;
+import frc.robot.subsystems.drive.Telemetry;
+import frc.robot.subsystems.drive.TunerConstants;
+import frc.robot.subsystems.superstructure.Superstructure;
 
 public class RobotContainer {
-    private double MaxSpeed = 1.0 * TunerConstants.kSpeedAt12Volts.in(MetersPerSecond); // kSpeedAt12Volts desired top speed
+    public final Drive drive = new Drive();
+    public final Superstructure superstructure = new Superstructure(drive);
+
+    private final ControlBoard controlBoard = ControlBoard.getInstance(drive, superstructure);
+    //private final ShotCalculator shotCalculator = ShotCalculator.getInstance(drive);
+
+    private Optional<Boolean> autoWinOverride = Optional.empty();
+    private boolean disableAutoSpinup = false;
+
+    // public ShotCalculator getShotCalculator() {
+    //     return shotCalculator;
+    // }
+
+    public static TunableNumber autoDelay = new TunableNumber("Auto Delay", 0.0, true);
+    public static SendableChooser<Double> autoShootAllFuelTime = new SendableChooser<>();
+    private double MaxSpeed = TunerConstants.kSpeedAt12Volts.in(MetersPerSecond); // kSpeedAt12Volts desired top speed
     private double MaxAngularRate = RotationsPerSecond.of(0.75).in(RadiansPerSecond); // 3/4 of a rotation per second max angular velocity
 
     /* Setting up bindings for necessary control of the swerve drive platform */
-    private final SwerveRequest.FieldCentric drive = new SwerveRequest.FieldCentric()
+    private final SwerveRequest.FieldCentric driveRequest = new SwerveRequest.FieldCentric()
             .withDeadband(MaxSpeed * 0.1).withRotationalDeadband(MaxAngularRate * 0.1) // Add a 10% deadband
             .withDriveRequestType(DriveRequestType.OpenLoopVoltage); // Use open-loop control for drive motors
-    private final SwerveRequest.SwerveDriveBrake brake = new SwerveRequest.SwerveDriveBrake();
-    private final SwerveRequest.PointWheelsAt point = new SwerveRequest.PointWheelsAt();
-
-    private final Telemetry logger = new Telemetry(MaxSpeed);
-
-    private final CommandXboxController joystick = new CommandXboxController(0);
-
-    public final CommandSwerveDrivetrain drivetrain = TunerConstants.createDrivetrain();
 
     public RobotContainer() {
+        controlBoard.configureBindings(drive, superstructure);
         configureBindings();
+        RobotConstants.mAutoFactory = new AutoFactory(
+				drive::getPose,
+				drive.getDrivetrain()::resetPose,
+				drive::followChoreoTrajectory,
+				true,
+				drive);
+
+        CommandScheduler.getInstance().schedule(RobotConstants.mAutoFactory.warmupCmd());
+        //superstructure.warmupCmd();
+
+        SmartDashboard.putData("Auto Overrides/Force Win",
+            new InstantCommand(() -> autoWinOverride = Optional.of(true)));
+
+        SmartDashboard.putData("Auto Overrides/Force Loss",
+            new InstantCommand(() -> autoWinOverride = Optional.of(false)));
+
+        SmartDashboard.putData("Auto Overrides/Clear",
+            new InstantCommand(() -> autoWinOverride = Optional.empty()));
+
+        SmartDashboard.putData("Hub State/Ignore",
+        new InstantCommand(() -> superstructure.ignoreHubState = !superstructure.ignoreHubState));
+
+        SmartDashboard.putData("Shooter Idle/Toggle",
+        new InstantCommand(() -> disableAutoSpinup = !disableAutoSpinup));
+
+        //SmartDashboard.putData("Vision/Set Current Pose To Vision", resetToVisionPose());
+
+        HubShiftUtil.setAllianceWinOverride(() -> autoWinOverride);
+
+        autoShootAllFuelTime.setDefaultOption("5.0s", 5.0);
+        autoShootAllFuelTime.addOption("4.0s", 4.0);
+        autoShootAllFuelTime.addOption("3.0s", 3.0);
+
+        SmartDashboard.putData("Auto Shoot All Fuel Time", autoShootAllFuelTime);
+
+        //add shooter default command
+
+        for (SubsystemBase s : new SubsystemBase[] {
+	// 		// intakeDeploy,
+	// 		// intakeRollers,
+	// 		// conveyor,
+	// 		// superstructure,
+    //      // kicker,
+            // shooter,
+            // hood
+		}) {
+			SmartDashboard.putData(s);
+		}
+    }
+
+    private String getAutoOverrideState() {
+        if (autoWinOverride.isEmpty()) {
+            return "No Override";
+        }
+        return autoWinOverride.get() ? "FORCED WIN" : "FORCED LOSS";
     }
 
     private void configureBindings() {
-        // Note that X is defined as forward according to WPILib convention,
-        // and Y is defined as to the left according to WPILib convention.
-        drivetrain.setDefaultCommand(
-            // Drivetrain will execute this command periodically
-            drivetrain.applyRequest(() ->
-                drive.withVelocityX(-joystick.getLeftY() * MaxSpeed) // Drive forward with negative Y (forward)
-                    .withVelocityY(-joystick.getLeftX() * MaxSpeed) // Drive left with negative X (left)
-                    .withRotationalRate(-joystick.getRightX() * MaxAngularRate) // Drive counterclockwise with negative X (left)
-            )
-        );
+        //ControlBoardConstants.mOperatorController.rightStick().onTrue(resetToVisionPose());
 
-        // Idle while the robot is disabled. This ensures the configured
-        // neutral mode is applied to the drive motors while disabled.
-        final var idle = new SwerveRequest.Idle();
-        RobotModeTriggers.disabled().whileTrue(
-            drivetrain.applyRequest(() -> idle).ignoringDisable(true)
-        );
-
-        joystick.a().whileTrue(drivetrain.applyRequest(() -> brake));
-        joystick.b().whileTrue(drivetrain.applyRequest(() ->
-            point.withModuleDirection(new Rotation2d(-joystick.getLeftY(), -joystick.getLeftX()))
-        ));
-
-        // Run SysId routines when holding back/start and X/Y.
-        // Note that each routine should be run exactly once in a single log.
-        joystick.back().and(joystick.y()).whileTrue(drivetrain.sysIdDynamic(Direction.kForward));
-        joystick.back().and(joystick.x()).whileTrue(drivetrain.sysIdDynamic(Direction.kReverse));
-        joystick.start().and(joystick.y()).whileTrue(drivetrain.sysIdQuasistatic(Direction.kForward));
-        joystick.start().and(joystick.x()).whileTrue(drivetrain.sysIdQuasistatic(Direction.kReverse));
-
-        // Reset the field-centric heading on left bumper press.
-        joystick.leftBumper().onTrue(drivetrain.runOnce(drivetrain::seedFieldCentric));
-
-        drivetrain.registerTelemetry(logger::telemeterize);
+        RobotModeTriggers.teleop().onTrue(Commands.runOnce(HubShiftUtil::initialize));
+        RobotModeTriggers.autonomous().onTrue(Commands.runOnce(HubShiftUtil::initialize));
+        RobotModeTriggers.disabled()
+        .onTrue(Commands.runOnce(HubShiftUtil::initialize).ignoringDisable(true));
     }
+
+    public void updateDashboardOutputs() {
+        // Publish match time
+        SmartDashboard.putNumber("Match Time", DriverStation.getMatchTime());
+
+        // Update from HubShiftUtil
+        SmartDashboard.putNumber(
+            "Shifts/Remaining Shift Time",
+            Math.max(HubShiftUtil.getShiftedShiftInfo().remainingTime(), 0.0));
+        SmartDashboard.putBoolean("Shifts/Shift Active", HubShiftUtil.getShiftedShiftInfo().active());
+        SmartDashboard.putString(
+            "Shifts/Game State", HubShiftUtil.getShiftedShiftInfo().currentShift().toString());
+        SmartDashboard.putBoolean(
+            "Shifts/Active First?",
+            DriverStation.getAlliance().orElse(Alliance.Blue) == HubShiftUtil.getFirstActiveAlliance());
+
+        SmartDashboard.putString("Auto Overrides/Current State", getAutoOverrideState());
+        SmartDashboard.putBoolean("Auto Overrides/Override Active", autoWinOverride.isPresent());
+
+        SmartDashboard.putBoolean("Hub State/Current Ignore State", superstructure.ignoreHubState);
+
+        SmartDashboard.putBoolean("Shooter Idle/State", disableAutoSpinup);
+
+        Double selectedShootAllFuelTime = autoShootAllFuelTime.getSelected();
+        AutoConstants.shootAllFuelTime = selectedShootAllFuelTime != null ? selectedShootAllFuelTime : 3.0;
+        SmartDashboard.putNumber("Auto Shoot All Fuel Time/Selected", AutoConstants.shootAllFuelTime);
+
+        //SmartDashboard.putBoolean("Vision/Has Accepted Pose", vision.hasAcceptedVisionPose());
+        // LogUtil.recordPose2d("Vision pose", vision.getLatestVisionPose());
+    }
+
+    // public void zeroIntakeDisabled() {
+    //     if (intakeDeploy.getPosition().gte(IntakeDeployConstants.kStowPosition)) {
+    //         intakeDeploy.setCurrentPosition(IntakeDeployConstants.kStowPosition);
+    //     }
+    // }
 
     public Command getAutonomousCommand() {
-        // Simple drive forward auton
-        final var idle = new SwerveRequest.Idle();
-        return Commands.sequence(
-            // Reset our field centric heading to match the robot
-            // facing away from our alliance station wall (0 deg).
-            drivetrain.runOnce(() -> drivetrain.seedFieldCentric(Rotation2d.kZero)),
-            // Then slowly drive forward (away from us) for 5 seconds.
-            drivetrain.applyRequest(() ->
-                drive.withVelocityX(0.5)
-                    .withVelocityY(0)
-                    .withRotationalRate(0)
-            )
-            .withTimeout(5.0),
-            // Finally idle for the rest of auton
-            drivetrain.applyRequest(() -> idle)
+        return Commands.print("No autonomous command configured");
+    }
+
+    public final DriveMaintainingHeading driveCommand = new DriveMaintainingHeading(drive, superstructure, () -> ControlBoardConstants.mDriverController.getLeftY(), () -> ControlBoardConstants.mDriverController.getLeftX(), () -> -ControlBoardConstants.mDriverController.getRightX(), () -> superstructure.maintainHeadingEpsilon);
+
+    public void setDriveDefault() {
+        drive.setDefaultCommand(
+            driveCommand
         );
     }
+
+    // public Command resetToVisionPose() {
+    //     return Commands.either(
+    //         Commands.runOnce(() -> drive.resetPose(vision.getLatestVisionPose()), drive),
+    //         Commands.none(),
+    //         vision::hasAcceptedVisionPose)
+    //         .ignoringDisable(true);
+    // }
 }

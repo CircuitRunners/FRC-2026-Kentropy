@@ -1,0 +1,57 @@
+package frc.robot.subsystems.superstructure;
+
+import java.util.List;
+
+import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.math.trajectory.TrajectoryConfig;
+import edu.wpi.first.units.Units;
+import edu.wpi.first.units.measure.Angle;
+import edu.wpi.first.units.measure.AngularVelocity;
+import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import frc.lib.bases.MotorSubsystem;
+import frc.lib.io.MotorIO.Setpoint;
+import frc.lib.io.MotorIOTalonFX;
+import frc.robot.controlboard.ControlBoardConstants;
+import frc.robot.subsystems.drive.Drive;
+import frc.robot.subsystems.drive.DriveConstants;
+
+public class Superstructure extends SubsystemBase {
+    private final Drive drive;
+    
+    public Superstructure(Drive drive) {
+        this.drive = drive;
+    }
+
+    private boolean superstructureDone = false;
+    private boolean driveReady = false;
+    private boolean intakeDeployed = false;
+    private boolean intakeBraked = false;
+    public boolean shootOnTheMove = true;
+    public boolean headingLockToggle = true;
+    public boolean nearTrench = false;
+    public boolean ignoreHubState = false;
+    TrajectoryConfig config = new TrajectoryConfig(DriveConstants.kMaxSpeed, DriveConstants.kMaxAcceleration);
+
+    public double maintainHeadingEpsilon = 0.25;
+
+    private State state = State.TUCK;
+
+    // public Setpoint hoodSetpoint = Hood.ZERO;
+    // public Setpoint shooterSetpoint = Shooter.STOP;
+    public Rotation2d headingSetpoint = new Rotation2d();
+
+    public AngularVelocity shooterIncrement = Units.RPM.of(0.0);
+
+    public boolean shouldHeadingLock() {
+      return (headingLockToggle && (ControlBoardConstants.mDriverController.x().getAsBoolean() || ControlBoardConstants.mDriverController.b().getAsBoolean()));
+    }
+
+    public static enum State {
+      TUCK,
+      SHOOTING,
+      INTAKING,
+      SPIT,
+      DEPLOYED,
+      SHOOTINTAKE,
+    }
+}
