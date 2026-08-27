@@ -60,12 +60,12 @@ public class IntakeRollerConstants {
         config.mainConfig = getFXConfig();
         config.time = Minute;
         config.unit = Rotations;
-        config.mainID = Ports.INTAKE_ROLLERS.id;
-        config.mainBus = Ports.INTAKE_ROLLERS.bus;
+        config.mainID = Ports.INTAKE_ROLLERS_1.id;
+        config.mainBus = Ports.INTAKE_ROLLERS_1.bus;
         config.followerConfig = getFXConfig();
-        config.followerIDs = new int[] {Ports.INTAKE_ROLLERS_FOLLOWER.id};
+        config.followerIDs = new int[] {Ports.INTAKE_ROLLERS_2.id};
         config.followerMotorAlignment = new MotorAlignmentValue[] {MotorAlignmentValue.Opposed};
-        config.followerBuses = new CANBus[] {Ports.INTAKE_ROLLERS_FOLLOWER.bus};
+        config.followerBuses = new CANBus[] {Ports.INTAKE_ROLLERS_2.bus};
         return config;
     }
 
