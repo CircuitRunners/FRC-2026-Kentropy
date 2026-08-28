@@ -14,23 +14,19 @@ import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.units.measure.Voltage;
 import frc.lib.io.MotorIOTalonFX;
 import frc.lib.io.MotorIOTalonFX.MotorIOTalonFXConfig;
+import frc.lib.io.MotorIOTalonFXSim;
+import frc.lib.sim.RollerSim;
 import frc.lib.sim.RollerSim.RollerSimConstants;
 import frc.robot.Ports;
 import frc.robot.Robot;
 
 public class IntakeRollerConstants {
-    private static final double kGearing = (24.0 / 18.0);
+    private static final double kGearing = (28.0 / 18.0);
 
-    public static final Voltage kIntakeVoltage = Volts.of(5.0);
-    public static final Voltage kExhaustVoltage = Volts.of(-6.0);
+    public static final Voltage kIntakeVoltage = Volts.of(12);
+    public static final Voltage kExhaustVoltage = Volts.of(-8.0);
 
     public static final Voltage kSlowtakeVoltage = Volts.of(3.0);
-
-    public static final Voltage kPulseInVoltage = Volts.of(6.0);
-    public static final Voltage kPulseOutVoltage = Volts.of(-6.0);
-
-    public static final double pulseOutTime = 0.10;
-	public static final double pulseInTime = 0.30;
 
     public static TalonFXConfiguration getFXConfig() {
         TalonFXConfiguration config = new TalonFXConfiguration();
@@ -70,25 +66,21 @@ public class IntakeRollerConstants {
     }
 
     public static MotorIOTalonFX getMotorIO() {
-		// if (Robot.isReal()) {
+		if (Robot.isReal()) {
 			return new MotorIOTalonFX(getIOConfig());
-		// } else {
-		// 	return new MotorIOTalonFXSim(getIOConfig(), new RollerSim(getSimConstants()));
-		// }
+		} else {
+			return new MotorIOTalonFXSim(getIOConfig(), new RollerSim(getSimConstants()));
+		}
 	}
 
     public static RollerSimConstants getSimConstants() {
 		RollerSimConstants simConstants = new RollerSimConstants();
 
-		simConstants.motor = new DCMotor(
-				12, 4.05, 275, 1.4, edu.wpi.first.math.util.Units.rotationsPerMinuteToRadiansPerSecond(7530), 1);
+		simConstants.motor = DCMotor.getKrakenX60(2);
 		simConstants.gearing = kGearing;
 		simConstants.momentOfInertia = 0.000000001;
 
 		return simConstants;
 	}
 
-    public static final double intakeWidth = .61;
-    public static final int fuelLimit = 55;
-    public static int numberOfFuel = 0;
 }

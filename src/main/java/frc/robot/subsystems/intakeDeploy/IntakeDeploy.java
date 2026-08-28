@@ -11,30 +11,24 @@ import frc.lib.io.MotorIO.Setpoint;
 public class IntakeDeploy extends ServoMotorSubsystem<MotorIOTalonFX> {
 
     //Initializing intial constants i think
-    // What do all these values mean?
+    // What do all these values mean? - its the setpoint (essentially preset angles), when these are used, the motor will be commanded to go to that setpoint
     public static final Setpoint IDLE = Setpoint.withCoastSetpoint();
     public static final Setpoint STOW = Setpoint.withMotionMagicSetpoint(IntakeDeployConstants.kStowPosition);
     public static final Setpoint DEPLOY = Setpoint.withMotionMagicSetpoint(IntakeDeployConstants.kDeployPosition);
-    public static final Setpoint EXHAUST = Setpoint.withMotionMagicSetpoint(IntakeDeployConstants.kExhaustPosition);
-
-    public static final Setpoint SHAKE = Setpoint.withMotionMagicSetpoint(IntakeDeployConstants.kUpShakePosition);
-
-    public static final Setpoint RISE_UP = Setpoint.withMotionMagicSetpoint(IntakeDeployConstants.kRiseUpPosition);
-    public static final Setpoint FALL_DOWN = Setpoint.withMotionMagicSetpoint(IntakeDeployConstants.kFallDownPosition);
 
     public IntakeDeploy(){
-        //Look more into how this works
+        //Look more into how this works - calls the ServoMotorSubsystem constructor, which needs the config, name, and tolerance (used to know when it reaches a setpoint)
         super(
             IntakeDeployConstants.getMotorIO(), 
             //figure out reasoininng behind this
             "Intake Deploy",
             IntakeDeployConstants.kEpsilonThreshold
         );
-        //why stow?
+        //why stow? - cuz intake has to be in frame perimeter and stow is in frame perimeter, and motor needs to know that it starts in that position
         setCurrentPosition(IntakeDeployConstants.kStowPosition);
     }
 
-    //why?
+    //why? - on entropy, this was used to make the intake rise slower than it deployed
     public void setMotionMagicConstraints(AngularVelocity velocity, AngularAcceleration acceleration){
         io.setDynamicMotionMagicConstraints(velocity, acceleration);
     }

@@ -16,29 +16,26 @@ import edu.wpi.first.units.measure.Distance;
 import frc.lib.bases.ServoMotorSubsystem.ServoHomingConfig;
 import frc.lib.io.MotorIOTalonFX;
 import frc.lib.io.MotorIOTalonFX.MotorIOTalonFXConfig;
+import frc.lib.io.MotorIOTalonFXSim;
+import frc.lib.sim.PivotSim;
 import frc.lib.sim.PivotSim.PivotSimConstants;
 import frc.robot.Ports;
+import frc.robot.Robot;
 
 public class IntakeDeployConstants {
-    public static final double kGearing = (52.0 / 10.0) * (36.0 / 12.0);
+    public static final double kGearing = (50.0 / 8.0) * (36.0 / 12.0);
 
-    //ADesign has no exact angle values so we larp them then tune
+    //Design has no exact angle values so we larp them then tune - true, except deploy is gonna be 0 cuz the intake is horizontal at that point
 	public static final Angle kDeployPosition = Units.Degrees.of(0);
 	public static final Angle kStowPosition = Units.Degrees.of(125.5);
 
-    public static final Angle kUpShakePosition = Units.Degrees.of(30);
-
-    public static final Angle kRiseUpPosition = Units.Degrees.of(55);
-    public static final Angle kFallDownPosition = Units.Degrees.of(10);
-
-	public static final Angle kExhaustPosition = kDeployPosition;
 	public static final Distance kArmLength = Units.Inches.of(14.0);
 	public static final AngularVelocity kDefaultCruiseVelocity = Units.RotationsPerSecond.of(0.6);
 	public static final AngularAcceleration kDefaultAcceleration = Units.RotationsPerSecondPerSecond.of(15.0);
 
 	public static final Angle kEpsilonThreshold = Units.Degrees.of(8.0);
 
-    //tuning stuff: MUST LEARN FULLY
+    //tuning stuff: MUST LEARN FULLY - ctre docs have a guide on how to tune every type of subsystem on a robot (thats what I used)
     public static TalonFXConfiguration getFXConfig() {
         TalonFXConfiguration config = new TalonFXConfiguration();
         config.Slot0.kP = 40.0;
@@ -84,11 +81,11 @@ public class IntakeDeployConstants {
     }
 
     public static MotorIOTalonFX getMotorIO() {
-        //if (Robot.isReal()) {
+        if (Robot.isReal()) {
             return new MotorIOTalonFX(getIOConfig());
-        // } else {
-        //     return new MotorIOTalonFXSim(getIOConfig(), new PivotSim(getSimConstants()));
-        // }
+        } else {
+            return new MotorIOTalonFXSim(getIOConfig(), new PivotSim(getSimConstants()));
+        }
     }
 
     public static PivotSimConstants getSimConstants() {
