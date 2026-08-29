@@ -66,15 +66,6 @@ public class VisionConstants {
       new ArrayList<>() {
         {
           // add(1);
-          // add(2);
-          // add(3);
-          // add(4);
-          // add(5);
-          // add(12);
-          // add(13);
-          // add(14);
-          // add(15);
-          // add(16);
         }
       };
 }
