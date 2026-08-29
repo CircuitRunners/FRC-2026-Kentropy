@@ -34,18 +34,13 @@ public class ControlBoard {
 				.onTrue(Commands.runOnce(
 								() -> drive.getDrivetrain().seedFieldCentric(), drive)
 						.ignoringDisable(true));
-
-		operator.rightStick()
-				.onTrue(Commands.runOnce(
-								() -> drive.getDrivetrain().seedFieldCentric(), drive)
-						.ignoringDisable(true));
 		driverControls();
 		debugControls();
 	}
 
     public void driverControls() {
         Superstructure s = superstructure;
-
+        driver.leftTrigger(0.1).whileTrue(s.intake());
     }
 
     public void debugControls() {}

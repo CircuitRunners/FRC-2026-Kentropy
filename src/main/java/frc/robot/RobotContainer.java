@@ -35,11 +35,13 @@ import frc.robot.subsystems.drive.CommandSwerveDrivetrain;
 import frc.robot.subsystems.drive.Drive;
 import frc.robot.subsystems.drive.Telemetry;
 import frc.robot.subsystems.drive.TunerConstants;
+import frc.robot.subsystems.intakeRollers.IntakeRollers;
 import frc.robot.subsystems.superstructure.Superstructure;
 
 public class RobotContainer {
     public final Drive drive = new Drive();
-    public final Superstructure superstructure = new Superstructure(drive);
+    private final IntakeRollers intakeRollers = new IntakeRollers();
+    public final Superstructure superstructure = new Superstructure(drive, intakeRollers);
 
     private final ControlBoard controlBoard = ControlBoard.getInstance(drive, superstructure);
     //private final ShotCalculator shotCalculator = ShotCalculator.getInstance(drive);
