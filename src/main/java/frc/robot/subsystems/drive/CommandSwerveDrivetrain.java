@@ -289,6 +289,12 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
         super.addVisionMeasurement(visionRobotPoseMeters, Utils.fpgaToCurrentTime(timestampSeconds), visionMeasurementStdDevs);
     }
 
+    public frc.robot.subsystems.vision.Vision.VisionConsumer getVisionConsumer() {
+        return (visionPose, timestamp, stdDevs) -> {
+            this.addVisionMeasurement(visionPose, timestamp, stdDevs);
+        };
+    }
+
     /**
      * Return the pose at a given timestamp, if the buffer is not empty.
      *

@@ -5,23 +5,12 @@ public class HubRegression {
 
                         // @x --> distance from target (in meters)
                         // @y --> hood angle (in degrees)
-                        // { 1.43, 11.8 }, // hub
-                        // { 1.7, 11.8 }, // corner hub
-                        // { 2.15, 13.0},
-                        // { 2.7, 13.0 },
-                        // { 3.1, 14.5 }, // tower
-                        // { 3.5, 15.5 }, // trench
-                        // { 3.85, 16.0 }, // depot
-                        // { 4.4, 17.0 },
-                        // { 5.0, 20.0 },
-                        // { 5.3, 22.0 } // corner
                         { 1.43, 20.0 }, // hub
                         { 1.7, 20.0 }, // corner hub
                         { 2.15, 20.0},
                         { 2.7, 20.0 },
                         { 3.1, 20.0 }, // tower
                         { 3.7, 23.0 }, // trench
-                        //{ 3.85, 23.0 }, // depot
                         { 4.0, 24.0 },
                         { 4.4, 26.0 },
                         { 4.7, 28.0 },
@@ -41,7 +30,6 @@ public class HubRegression {
                         { 3.1, 1965}, // tower // might be higher
                         { 3.7, 2115}, // trench
                         { 4.0, 2165},
-                        //{ 3.85, 2100}, // depot
                         { 4.4, 2190}, //
                         { 4.7, 2255},
                         { 5.0, 2305}, //
