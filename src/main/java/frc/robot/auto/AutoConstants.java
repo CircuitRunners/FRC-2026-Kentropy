@@ -1,4 +1,4 @@
-package frc.robot.autos;
+package frc.robot.auto;
 
 public class AutoConstants {
     public static double shootAllFuelTime = 3.0;

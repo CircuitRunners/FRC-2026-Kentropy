@@ -29,7 +29,7 @@ import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
 import frc.lib.drive.DriveMaintainingHeading;
 import frc.lib.util.HubShiftUtil;
 import frc.lib.util.TunableNumber;
-import frc.robot.autos.AutoConstants;
+import frc.robot.auto.AutoConstants;
 import frc.robot.controlboard.ControlBoard;
 import frc.robot.controlboard.ControlBoardConstants;
 import frc.robot.subsystems.drive.CommandSwerveDrivetrain;
