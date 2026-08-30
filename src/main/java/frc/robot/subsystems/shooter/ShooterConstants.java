@@ -19,11 +19,11 @@ import frc.lib.sim.RollerSim;
 import frc.lib.sim.RollerSim.RollerSimConstants;
 import frc.robot.Ports;
 import frc.robot.Robot;
-import edu.wpi.first.math.geometry.Transform2d;
 
 public class ShooterConstants {
     public static final double kGearing = 1.0/1.0;
     public static Transform2d robotToShooter = new Transform2d(Units.Inches.of(-6.881),Units.Inches.of(0),Rotation2d.kZero);
+    
     public record VelocityGains(double kP, double kI, double kD, double kS, double kV, double kA){}
 
     public static final VelocityGains kNotShootingVelocityGains = new VelocityGains(10.5, 0.0, 0.0, 4.9, 0.035, 0.0); //keeping last year's values for now but need to tune later
