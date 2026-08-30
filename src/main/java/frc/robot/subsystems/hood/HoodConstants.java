@@ -18,7 +18,6 @@ public class HoodConstants {
 
     public static final double kGearing = (25.0 / 12.0) * (181.0 / 10.0);
 
-    // public static final Angle kKitbotPosition = Units.Degrees.of(0.0);
     public static final Angle kMaxAngle = Units.Degrees.of(43.3);
     public static final Angle kMinAngle = Units.Degrees.of(20.0); // 8.2 higher
 
