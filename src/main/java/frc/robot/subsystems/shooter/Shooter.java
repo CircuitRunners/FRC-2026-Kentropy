@@ -21,7 +21,7 @@ public class Shooter extends FlywheelMotorSubsystem<MotorIOTalonFX> {
 
     public static final Setpoint IDLE = Setpoint.withCoastSetpoint();
     public static final Setpoint STOP = Setpoint.withVelocitySetpoint(Units.RPM.of(0.0));
-    public static final Setpoint KITBOT = Setpoint.withVelocitySetpoint(Units.RPM.of(600.0));
+    public static final Setpoint KITBOT = Setpoint.withVelocitySetpoint(Units.RPM.of(600.0));//might have to change this later
     public static final Setpoint SPINUP = Setpoint.withVelocitySetpoint(ShooterConstants.kIdleSpinup);
     public static final Setpoint JUGGLE = Setpoint.withVelocitySetpoint(ShooterConstants.kJuggleVelocity);
 
@@ -30,6 +30,7 @@ public class Shooter extends FlywheelMotorSubsystem<MotorIOTalonFX> {
         if (nextProfile == gainProfile) {
             return;
         }
+
 
         ShooterConstants.VelocityGains gains = isShooting
                 ? ShooterConstants.kShootingVelocityGains
