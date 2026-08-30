@@ -1,55 +1,130 @@
 package frc.robot.subsystems.superstructure;
 
-import java.util.List;
+import java.util.Set;
 
 import frc.lib.io.trigger.CANRangeSensorIO;
+import frc.lib.util.FieldLayout;
 import frc.robot.subsystems.superstructure.SuperstructureConstants.CANRanges.BallTunnel;
 import frc.robot.subsystems.superstructure.SuperstructureConstants.CANRanges.Hopper;
+import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.trajectory.TrajectoryConfig;
 import edu.wpi.first.units.Units;
-import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.AngularVelocity;
+import edu.wpi.first.wpilibj.DriverStation;
+import edu.wpi.first.wpilibj.RobotState;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
-import frc.lib.bases.MotorSubsystem;
 import frc.lib.io.MotorIO.Setpoint;
-import frc.lib.io.MotorIOTalonFX;
+import frc.robot.Robot;
+import frc.robot.RobotConstants;
 import frc.robot.controlboard.ControlBoardConstants;
+import frc.robot.shooting.ShotCalculator;
 import frc.robot.subsystems.drive.Drive;
 import frc.robot.subsystems.drive.DriveConstants;
+import frc.robot.subsystems.feeder.Feeder;
+import frc.robot.subsystems.hood.Hood;
+import frc.robot.subsystems.hood.HoodConstants;
+import frc.robot.subsystems.intakeDeploy.IntakeDeploy;
+import frc.robot.subsystems.intakeDeploy.IntakeDeployConstants;
 import frc.robot.subsystems.intakeRollers.IntakeRollers;
+import frc.robot.subsystems.shooter.Shooter;
+import frc.lib.drive.PIDToPoseCommand;
 
 public class Superstructure extends SubsystemBase {
     private final Drive drive;
     private final IntakeRollers intakeRollers;
+    private final IntakeDeploy intakeDeploy;
+    private final Shooter shooter;
+    private final Feeder feeder;
+    private final Hood hood;
     
-    public Superstructure(Drive drive, IntakeRollers intakeRollers) {
+    public Superstructure(Drive drive, IntakeRollers intakeRollers, IntakeDeploy intakeDeploy, Shooter shooter, Feeder feeder, Hood hood) {
         this.drive = drive;
         this.intakeRollers = intakeRollers;
+        this.intakeDeploy = intakeDeploy;
+        this.shooter = shooter;
+        this.feeder = feeder;
+        this.hood = hood;
     }
 
+    private boolean isPathFollowing = false;
     private boolean superstructureDone = false;
     private boolean driveReady = false;
     private boolean intakeDeployed = false;
     private boolean intakeBraked = false;
-    public boolean shootOnTheMove = true;
+    public boolean shootOnTheMove = true; 
     public boolean headingLockToggle = true;
     public boolean nearTrench = false;
     public boolean ignoreHubState = false;
-    TrajectoryConfig config = new TrajectoryConfig(DriveConstants.kMaxSpeed, DriveConstants.kMaxAcceleration);
 
     public double maintainHeadingEpsilon = 0.25;
 
     private State state = State.STOW;
 
-    // public Setpoint hoodSetpoint = Hood.ZERO;
-    // public Setpoint shooterSetpoint = Shooter.STOP;
+    public Setpoint hoodSetpoint = Hood.ZERO;
+    public Setpoint shooterSetpoint = Shooter.STOP;
     public Rotation2d headingSetpoint = new Rotation2d();
 
     public AngularVelocity shooterIncrement = Units.RPM.of(0.0);
 
+
+    @Override
+    public void periodic() {
+      updateShooterSetpoint();
+      updateHoodSetpoint();
+      updateHeadingSetpoint();
+      SuperstructureConstants.CANRanges.update();
+    }
+
+    public void updateShooterSetpoint() {
+      //shooterSetpoint = Setpoint.withVelocitySetpoint(Units.RPM.of(new TunableNumber("Shooter Vel", 1625.0, true).get()));
+        shooterSetpoint = 
+            Setpoint.withVelocitySetpoint(
+              Units.RPM.of(
+              ShotCalculator.getInstance(drive)
+              .getParameters()
+              .flywheelSpeed()).plus(shooterIncrement));
+    }
+
+    public void updateHoodSetpoint() {
+    //hoodSetpoint = Setpoint.withPositionSetpoint(Units.Degrees.of(new TunableNumber("Hood Angle", 20.0, true).get()));
+        hoodSetpoint = 
+            Setpoint.withPositionSetpoint(
+              Units.Degrees.of(
+              ShotCalculator.getInstance(drive)
+              .getParameters()
+              .hoodAngle()));
+    }
+
+    public void updateHeadingSetpoint() {
+      boolean passing = !FieldLayout.distanceFromAllianceWall(Units.Meters.of(drive.getPose().getX()), RobotConstants.isRedAlliance).lte(FieldLayout.kAllianceZoneX.minus(Units.Inches.of(14)));
+      if (!passing) {
+        headingSetpoint = shootOnTheMove ? ShotCalculator.getInstance(drive).getParameters().heading() : ShotCalculator.getStationaryAimedPose(drive.getPose().getTranslation()).getRotation();
+      }
+      else {
+        headingSetpoint = ShotCalculator.getInstance(drive).getParameters().heading();
+      }
+    }
+
+    /**
+     * stops intake rollers and feeder
+     */
+    public Command idleRollers() {
+      return Commands.parallel(
+                      intakeRollers.setpointCommand(IntakeRollers.IDLE),
+                      feeder.setpointCommand(Feeder.IDLE)
+              .withName("Idle Rollers")
+      );
+    }
+
+    public Command zero() {
+      return Commands.runOnce(() -> {
+            intakeDeploy.setCurrentPosition(IntakeDeployConstants.kStowPosition);
+            hood.setCurrentPosition(HoodConstants.kMinAngle);
+          })
+      .withName("Zero");
+    }
 
     public Command intake() {
       return Commands.parallel(
@@ -61,13 +136,152 @@ public class Superstructure extends SubsystemBase {
         setState((state == State.SHOOTINTAKE) ? State.SHOOTING : State.DEPLOYED);});
     }
 
-    @Override
-    public void periodic() {
-      SuperstructureConstants.CANRanges.update();
+    public Command deployIntake() {
+      return Commands.sequence(
+        intakeDeploy.setpointCommandWithWait(IntakeDeploy.DEPLOY),
+        setIntakeStatus(true),
+        setStateCommand(State.DEPLOYED))
+        .withName("Deploy");
+    }
+
+    public Command stowIntake() {
+      return Commands.sequence(
+        intakeDeploy.setpointCommandWithWait(IntakeDeploy.STOW),
+        setIntakeStatus(false),
+        setStateCommand(State.STOW))
+        .withName("Stow");
+    }
+
+    public Command runIntakeIfDeployed() {
+      return Commands.either(
+        intake(),
+        Commands.sequence(
+          deployIntake(),
+          intake()
+        ),
+        () -> intakeDeployed);
+    }
+
+    public Command exhaust() {
+      return Commands.parallel(
+            intakeDeploy.setpointCommand(IntakeDeploy.DEPLOY),
+            intakeRollers.setpointCommand(IntakeRollers.EXHAUST),
+            feeder.setpointCommand(Feeder.FEED_BACKWARDS),
+            setStateCommand(State.EXHAUST),
+            Commands.waitUntil(() -> false))
+            .finallyDo(() -> {
+                intakeRollers.applySetpoint(IntakeRollers.IDLE);
+                feeder.applySetpoint(Feeder.IDLE);
+            })
+            .withName("Exhaust");
+    }
+
+    public Command unjam() {
+      return Commands.sequence(
+        Commands.parallel(
+        feeder.setpointCommand(Feeder.FEED_BACKWARDS),
+        shooter.setpointCommand(Setpoint.withVelocitySetpoint(Units.RPM.of(-500)))),
+        Commands.waitSeconds(0.2),
+        Commands.parallel(
+        feeder.setpointCommand(Feeder.IDLE),
+        shooter.setpointCommand(Shooter.IDLE))
+      );
+    }
+
+    public Command shootWhenReady() {
+      return Commands.sequence(
+          Commands.runOnce(() -> maintainHeadingEpsilon = 0.00),
+          Commands.parallel(
+              shooter.followSetpointCommand(() -> shooterSetpoint),
+              hood.followSetpointCommand(() -> hoodSetpoint),
+              Commands.sequence(
+              setStateCommand((state == State.INTAKING)
+                          ? State.SHOOTINTAKE
+                          : State.SHOOTING),
+              waitUntilSafeToShoot(),
+              Commands.parallel(
+                feeder.setpointCommand(Feeder.FEED_FORWARD),
+                Commands.waitUntil(() -> false)))
+      )).finallyDo(() -> {
+          feeder.applySetpoint(Feeder.IDLE);
+          shooter.applySetpoint(Shooter.IDLE);
+          hood.applySetpoint(Hood.ZERO);
+          maintainHeadingEpsilon = 0.25;
+          setState((state == State.SHOOTINTAKE) ? State.INTAKING : State.DEPLOYED);
+      });
+    }
+
+    public Command shootWhenReadySqueeze() {
+      return Commands.parallel(
+        shootWhenReady(),
+        Commands.sequence(
+          waitUntilSafeToShoot(),
+          squeeze()
+        ));
+    }
+
+    public Command squeeze() {
+      return Commands.sequence(
+        Commands.waitUntil(() -> !stuffReady()),
+        intakeDeploy.setpointCommandWithWait(IntakeDeploy.STOW))
+        .withName("Squeeze")
+        .finallyDo(() ->
+          intakeDeploy.applySetpoint(IntakeDeploy.DEPLOY)
+        );
+    }
+
+    public Command waitUntilSafeToShoot() {
+      return Commands.waitUntil(() -> (shooter.spunUp() || Robot.isSimulation())
+      && hood.nearPositionSetpoint()
+      && (!headingLockToggle || atShotGoal() || RobotState.isAutonomous()));
+    }
+
+    public boolean atShotGoal() {
+      var passing = ShotCalculator.getInstance(drive).getParameters().passing();
+      return DriverStation.isEnabled()
+          && drive.getRotation().getMeasure().isNear(
+            headingSetpoint.getMeasure(), 
+            passing ? DriveConstants.driveYawPassToleranceDeg : DriveConstants.driveYawLaunchToleranceDeg);
+    }
+
+    public Command turnToHubAuto() {
+      return Commands.defer(() ->
+      new PIDToPoseCommand(drive, this, new Pose2d(drive.getPose().getTranslation(), ShotCalculator.getInstance(drive).getParameters().heading()), Units.Inches.of(6.0), Units.Degrees.of(5)), Set.of(drive));
+    }
+
+    public void brakeIntakeRollers(boolean wantsBrake) {
+      if (intakeBraked != wantsBrake) {
+        intakeBraked = !intakeBraked;
+        intakeRollers.setNeutralBrake(wantsBrake);
+      } else {return;}
+    }
+
+    public Command stuff() {
+        return feeder.setpointCommand(Feeder.STUFF).onlyIf(() -> stuffReady()).until(() -> stuffDone()).finallyDo(() -> feeder.setpointCommand(Feeder.IDLE));
     }
 
     public boolean shouldHeadingLock() {
       return (headingLockToggle && (ControlBoardConstants.mDriverController.x().getAsBoolean() || ControlBoardConstants.mDriverController.b().getAsBoolean()));
+    }
+
+    public Command setIntakeStatus(boolean status) {
+      return Commands.runOnce(() -> intakeDeployed = status);
+    }
+
+    public void setPathFollowing(boolean isFollowing) {
+		  isPathFollowing = isFollowing;
+	  }
+
+    public void setSuperstructureDone(boolean valToSet) {
+		  superstructureDone = valToSet;
+	  }
+
+    public void setDriveReady(boolean valToSet) {
+		  driveReady = valToSet;
+	  }
+
+    public boolean getSuperstructureDone() {
+      return superstructureDone;
     }
 
     public boolean stuffReady() {
