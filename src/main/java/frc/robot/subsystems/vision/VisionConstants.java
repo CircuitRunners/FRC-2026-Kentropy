@@ -27,22 +27,22 @@ public class VisionConstants {
   public static AprilTagFieldLayout aprilTagLayout =
       FieldLayout.kAprilTagMap;
 
-  public static String camera0Name = "Left_Thrifty";
-  public static String camera1Name = "Right_Thrifty";
+  public static String leftCameraName = "Left_Thrifty";
+  public static String rightCameraName = "Right_Thrifty";
 
   public static Transform3d robotToRight = 
       new Transform3d(
-          Units.inchesToMeters(-0.5),
-          Units.inchesToMeters(-0.5), 
-          Units.inchesToMeters(21.082),
-          new Rotation3d(0.0, Math.toRadians(-28.0), Math.toRadians(0)));
+          Units.inchesToMeters(13.320), 
+          Units.inchesToMeters(-9.538), 
+          Units.inchesToMeters(15.163),
+          new Rotation3d(0, Math.toRadians(-27.0), Math.toRadians(0)));
           
   public static Transform3d robotToLeft = 
       new Transform3d(
-          Units.inchesToMeters(-13.194), 
-          Units.inchesToMeters(-9.303), 
-          Units.inchesToMeters(11.700),
-          new Rotation3d(0, Math.toRadians(-20.0), Math.toRadians(180)));
+          Units.inchesToMeters(13.320), 
+          Units.inchesToMeters(9.538), 
+          Units.inchesToMeters(15.163),
+          new Rotation3d(0, Math.toRadians(-27.0), Math.toRadians(0)));
 
 
 

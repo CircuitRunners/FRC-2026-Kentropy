@@ -16,8 +16,8 @@ import frc.robot.Ports;
 public class HoodConstants {
     public static final double kGearing = (36.0 / 12.0) * (160.0 / 10.0);
 
-    public static final Angle kMaxAngle = Units.Degrees.of(43.3);
-    public static final Angle kMinAngle = Units.Degrees.of(20.0); // 8.2 higher
+    public static final Angle kMaxAngle = Units.Degrees.of(37.0);
+    public static final Angle kMinAngle = Units.Degrees.of(9.0);
 
     public static final Angle kEpsilonThreshold = Units.Degrees.of(1.0);
 	

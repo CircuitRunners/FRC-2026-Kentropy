@@ -83,11 +83,14 @@ public class ControlBoard {
 
         driver.leftBumper().onTrue(s.stowIntake());
 
-        driver.x()
-		.and(() -> s.ignoreHubState || hubActiveOrPassing.getAsBoolean())
-		.and(driver.leftTrigger(0.1).negate())
-		.and(inLaunchingTolerance).debounce(0.1, DebounceType.kFalling)
-		.whileTrue(s.shootWhenReadySqueeze());
+		driver.x().whileTrue(shooter.setpointCommand(Setpoint.withVoltageSetpoint(Units.Volts.of(4.67))).andThen(Commands.waitSeconds(3)).andThen(feeder.setpointCommand(Feeder.FEED_FORWARD).alongWith(intakeDeploy.setpointCommand(IntakeDeploy.STOW)))).onFalse(Commands.parallel(feeder.setpointCommand(Feeder.IDLE),
+		shooter.setpointCommand(Shooter.IDLE)));
+
+        // driver.x()
+		// .and(() -> s.ignoreHubState || hubActiveOrPassing.getAsBoolean())
+		// .and(driver.leftTrigger(0.1).negate())
+		// .and(inLaunchingTolerance).debounce(0.1, DebounceType.kFalling)
+		// .whileTrue(s.shootWhenReadySqueeze());
 
         driver.povDown().whileTrue(drive.brake());
 

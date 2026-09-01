@@ -62,11 +62,11 @@ public class RobotContainer {
     private final Vision vision = new Vision(
         drive.getDrivetrain().getVisionConsumer(),
         (RobotBase.isSimulation())
-        ? new VisionIOPhotonVisionSim(VisionConstants.camera0Name, VisionConstants.robotToLeft, drive::getPose)
-        : new VisionIOPhotonVision(VisionConstants.camera0Name, VisionConstants.robotToLeft, drive::getPose),
-        (RobotBase.isSimulation())
-        ? new VisionIOPhotonVisionSim(VisionConstants.camera1Name, VisionConstants.robotToRight, drive::getPose)
-        : new VisionIOPhotonVision(VisionConstants.camera1Name, VisionConstants.robotToRight, drive::getPose)
+        ? new VisionIOPhotonVisionSim(VisionConstants.leftCameraName, VisionConstants.robotToLeft, drive::getPose)
+        : new VisionIOPhotonVision(VisionConstants.leftCameraName, VisionConstants.robotToLeft, drive::getPose)
+        // (RobotBase.isSimulation())
+        // ? new VisionIOPhotonVisionSim(VisionConstants.rightCameraName, VisionConstants.robotToRight, drive::getPose)
+        // : new VisionIOPhotonVision(VisionConstants.rightCameraName, VisionConstants.robotToRight, drive::getPose)
     );
 
     private final ControlBoard controlBoard = ControlBoard.getInstance(drive, shooter, hood, intakeDeploy, intakeRollers, feeder, superstructure);
@@ -128,30 +128,30 @@ public class RobotContainer {
 
         SmartDashboard.putData("Auto Shoot All Fuel Time", autoShootAllFuelTime);
 
-        shooter.setDefaultCommand(
-        new ContinuousConditionalCommand(
-            shooter.setpointCommand(Shooter.IDLE),
-            shooter.followSetpointCommand(
-                () -> {
-                  var parameters = ShotCalculator.getInstance(drive).getParameters();
-                  var shift = HubShiftUtil.getShiftedShiftInfo();
-                  if (!parameters.passing()
-                      && (shift.active()
-                          || shift.remainingTime() < 5.0
-                          || superstructure.ignoreHubState)) {
-                    return superstructure.shooterSetpoint;
-                  } else {
-                    return ShotCalculator.passingIdleSpeed;
-                  }
-                }),
-            () -> disableAutoSpinup));
+        // shooter.setDefaultCommand(
+        // new ContinuousConditionalCommand(
+        //     shooter.setpointCommand(Shooter.IDLE),
+        //     shooter.followSetpointCommand(
+        //         () -> {
+        //           var parameters = ShotCalculator.getInstance(drive).getParameters();
+        //           var shift = HubShiftUtil.getShiftedShiftInfo();
+        //           if (!parameters.passing()
+        //               && (shift.active()
+        //                   || shift.remainingTime() < 5.0
+        //                   || superstructure.ignoreHubState)) {
+        //             return superstructure.shooterSetpoint;
+        //           } else {
+        //             return ShotCalculator.passingIdleSpeed;
+        //           }
+        //         }),
+        //     () -> disableAutoSpinup));
 
-        feeder.setDefaultCommand(
-            new ContinuousConditionalCommand(
-                feeder.setpointCommand(Feeder.IDLE),
-                superstructure.stuff(),
-                () -> disableStuff)
-        );
+        // feeder.setDefaultCommand(
+        //     new ContinuousConditionalCommand(
+        //         feeder.setpointCommand(Feeder.IDLE),
+        //         superstructure.stuff(),
+        //         () -> disableStuff)
+        // );
 
         for (SubsystemBase s : new SubsystemBase[] {
 	// 		// intakeDeploy,

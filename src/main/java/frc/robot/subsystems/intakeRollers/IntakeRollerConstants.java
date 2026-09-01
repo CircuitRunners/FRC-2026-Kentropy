@@ -23,7 +23,7 @@ import frc.robot.Robot;
 public class IntakeRollerConstants {
     private static final double kGearing = (28.0 / 18.0);
 
-    public static final Voltage kIntakeVoltage = Volts.of(12);
+    public static final Voltage kIntakeVoltage = Volts.of(10);
     public static final Voltage kExhaustVoltage = Volts.of(-8.0);
 
     public static final Voltage kSlowtakeVoltage = Volts.of(3.0);
@@ -44,7 +44,7 @@ public class IntakeRollerConstants {
 
 		config.Feedback.SensorToMechanismRatio = kGearing;
 
-		config.MotorOutput.Inverted = InvertedValue.CounterClockwise_Positive;
+		config.MotorOutput.Inverted = InvertedValue.Clockwise_Positive;
 
         config.MotorOutput.NeutralMode = NeutralModeValue.Coast;
 

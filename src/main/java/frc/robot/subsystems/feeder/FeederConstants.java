@@ -24,7 +24,7 @@ import frc.robot.Robot;
 public class FeederConstants {
     private static final double kGearing = (18.0 / 18.0);
 
-    public static final Voltage kFeedForwardVoltage = Volts.of(12.0);
+    public static final Voltage kFeedForwardVoltage = Volts.of(4);
     public static final Voltage kFeedBackwardVoltage = Volts.of(-4.0);
     public static final Voltage kStuffVoltage = Volts.of(3);
 
