@@ -26,17 +26,25 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
+import frc.lib.command.ContinuousConditionalCommand;
 import frc.lib.drive.DriveMaintainingHeading;
+import frc.lib.logging.LogUtil;
 import frc.lib.util.HubShiftUtil;
 import frc.lib.util.TunableNumber;
 import frc.robot.auto.AutoConstants;
 import frc.robot.controlboard.ControlBoard;
 import frc.robot.controlboard.ControlBoardConstants;
+import frc.robot.shooting.ShotCalculator;
 import frc.robot.subsystems.drive.CommandSwerveDrivetrain;
 import frc.robot.subsystems.drive.Drive;
 import frc.robot.subsystems.drive.Telemetry;
 import frc.robot.subsystems.drive.TunerConstants;
+import frc.robot.subsystems.feeder.Feeder;
+import frc.robot.subsystems.hood.Hood;
+import frc.robot.subsystems.intakeDeploy.IntakeDeploy;
+import frc.robot.subsystems.intakeDeploy.IntakeDeployConstants;
 import frc.robot.subsystems.intakeRollers.IntakeRollers;
+import frc.robot.subsystems.shooter.Shooter;
 import frc.robot.subsystems.superstructure.Superstructure;
 import frc.robot.subsystems.vision.Vision;
 import frc.robot.subsystems.vision.VisionConstants;
@@ -46,26 +54,31 @@ import frc.robot.subsystems.vision.VisionIOPhotonVisionSim;
 public class RobotContainer {
     public final Drive drive = new Drive();
     private final IntakeRollers intakeRollers = new IntakeRollers();
-    public final Superstructure superstructure = new Superstructure(drive, intakeRollers);
+    private final IntakeDeploy intakeDeploy = new IntakeDeploy();
+    private final Shooter shooter = new Shooter();
+    private final Feeder feeder = new Feeder();
+    private final Hood hood = new Hood();
+    public final Superstructure superstructure = new Superstructure(drive, intakeRollers, intakeDeploy, shooter, feeder, hood);
     private final Vision vision = new Vision(
         drive.getDrivetrain().getVisionConsumer(),
         (RobotBase.isSimulation())
-        ? new VisionIOPhotonVisionSim(VisionConstants.camera0Name, VisionConstants.robotToLeft, drive::getPose)
-        : new VisionIOPhotonVision(VisionConstants.camera0Name, VisionConstants.robotToLeft, drive::getPose),
-        (RobotBase.isSimulation())
-        ? new VisionIOPhotonVisionSim(VisionConstants.camera1Name, VisionConstants.robotToRight, drive::getPose)
-        : new VisionIOPhotonVision(VisionConstants.camera1Name, VisionConstants.robotToRight, drive::getPose)
+        ? new VisionIOPhotonVisionSim(VisionConstants.leftCameraName, VisionConstants.robotToLeft, drive::getPose)
+        : new VisionIOPhotonVision(VisionConstants.leftCameraName, VisionConstants.robotToLeft, drive::getPose)
+        // (RobotBase.isSimulation())
+        // ? new VisionIOPhotonVisionSim(VisionConstants.rightCameraName, VisionConstants.robotToRight, drive::getPose)
+        // : new VisionIOPhotonVision(VisionConstants.rightCameraName, VisionConstants.robotToRight, drive::getPose)
     );
 
-    private final ControlBoard controlBoard = ControlBoard.getInstance(drive, superstructure);
-    //private final ShotCalculator shotCalculator = ShotCalculator.getInstance(drive);
+    private final ControlBoard controlBoard = ControlBoard.getInstance(drive, shooter, hood, intakeDeploy, intakeRollers, feeder, superstructure);
+    private final ShotCalculator shotCalculator = ShotCalculator.getInstance(drive);
 
     private Optional<Boolean> autoWinOverride = Optional.empty();
     private boolean disableAutoSpinup = false;
+    private boolean disableStuff = false;
 
-    // public ShotCalculator getShotCalculator() {
-    //     return shotCalculator;
-    // }
+    public ShotCalculator getShotCalculator() {
+        return shotCalculator;
+    }
 
     public static TunableNumber autoDelay = new TunableNumber("Auto Delay", 0.0, true);
     public static SendableChooser<Double> autoShootAllFuelTime = new SendableChooser<>();
@@ -115,7 +128,30 @@ public class RobotContainer {
 
         SmartDashboard.putData("Auto Shoot All Fuel Time", autoShootAllFuelTime);
 
-        //add shooter default command
+        // shooter.setDefaultCommand(
+        // new ContinuousConditionalCommand(
+        //     shooter.setpointCommand(Shooter.IDLE),
+        //     shooter.followSetpointCommand(
+        //         () -> {
+        //           var parameters = ShotCalculator.getInstance(drive).getParameters();
+        //           var shift = HubShiftUtil.getShiftedShiftInfo();
+        //           if (!parameters.passing()
+        //               && (shift.active()
+        //                   || shift.remainingTime() < 5.0
+        //                   || superstructure.ignoreHubState)) {
+        //             return superstructure.shooterSetpoint;
+        //           } else {
+        //             return ShotCalculator.passingIdleSpeed;
+        //           }
+        //         }),
+        //     () -> disableAutoSpinup));
+
+        // feeder.setDefaultCommand(
+        //     new ContinuousConditionalCommand(
+        //         feeder.setpointCommand(Feeder.IDLE),
+        //         superstructure.stuff(),
+        //         () -> disableStuff)
+        // );
 
         for (SubsystemBase s : new SubsystemBase[] {
 	// 		// intakeDeploy,
@@ -172,15 +208,15 @@ public class RobotContainer {
         AutoConstants.shootAllFuelTime = selectedShootAllFuelTime != null ? selectedShootAllFuelTime : 3.0;
         SmartDashboard.putNumber("Auto Shoot All Fuel Time/Selected", AutoConstants.shootAllFuelTime);
 
-        //SmartDashboard.putBoolean("Vision/Has Accepted Pose", vision.hasAcceptedVisionPose());
-        // LogUtil.recordPose2d("Vision pose", vision.getLatestVisionPose());
+        SmartDashboard.putBoolean("Vision/Has Accepted Pose", vision.hasAcceptedVisionPose());
+        LogUtil.recordPose2d("Vision pose", vision.getLatestVisionPose());
     }
 
-    // public void zeroIntakeDisabled() {
-    //     if (intakeDeploy.getPosition().gte(IntakeDeployConstants.kStowPosition)) {
-    //         intakeDeploy.setCurrentPosition(IntakeDeployConstants.kStowPosition);
-    //     }
-    // }
+    public void zeroIntakeDisabled() {
+        if (intakeDeploy.getPosition().gte(IntakeDeployConstants.kStowPosition)) {
+            intakeDeploy.setCurrentPosition(IntakeDeployConstants.kStowPosition);
+        }
+    }
 
     public Command getAutonomousCommand() {
         return Commands.print("No autonomous command configured");

@@ -6,7 +6,6 @@ package frc.robot;
 
 import java.util.Optional;
 
-import com.ctre.phoenix6.HootAutoReplay;
 import com.ctre.phoenix6.SignalLogger;
 
 import edu.wpi.first.hal.AllianceStationID;
@@ -74,8 +73,8 @@ public class Robot extends TimedRobot {
         mRobotContainer.updateDashboardOutputs();
 
         // // Clear shooting parameters
-        // var shotCalculator = mRobotContainer.getShotCalculator();
-        // shotCalculator.clearShootingParameters();
+        var shotCalculator = mRobotContainer.getShotCalculator();
+        shotCalculator.clearShootingParameters();
     } 
     
     @Override
@@ -102,9 +101,9 @@ public class Robot extends TimedRobot {
 							|| DriverStationSim.getAllianceStationId().equals(AllianceStationID.Red3);
 		}
 
-        // if (disabledLoopCount % 50 == 0) {
+        if (disabledLoopCount % 50 == 0) {
         // mRobotContainer.zeroIntakeDisabled();
-        // }
+        }
     }
 
     @Override

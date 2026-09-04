@@ -163,7 +163,7 @@ public class Drive extends SubsystemBase{
      * @return the command that brakes the swerve
      */
     public Command brake() {
-        return this.getDrivetrain().applyRequest(() -> new SwerveRequest.SwerveDriveBrake());
+        return this.getDrivetrain().applyRequest(() -> new SwerveRequest.SwerveDriveBrake()).withName("Brake");
     }
     /**
      * Sets zero velocity
