@@ -31,7 +31,7 @@ import frc.lib.drive.DriveMaintainingHeading;
 import frc.lib.logging.LogUtil;
 import frc.lib.util.HubShiftUtil;
 import frc.lib.util.TunableNumber;
-import frc.robot.autos.AutoConstants;
+import frc.robot.auto.AutoConstants;
 import frc.robot.controlboard.ControlBoard;
 import frc.robot.controlboard.ControlBoardConstants;
 import frc.robot.shooting.ShotCalculator;

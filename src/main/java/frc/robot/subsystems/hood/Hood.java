@@ -4,7 +4,9 @@ import frc.lib.bases.ServoMotorSubsystem;
 import frc.lib.io.MotorIOTalonFX;
 import frc.lib.io.MotorIO.Setpoint;
 
-public class Hood extends ServoMotorSubsystem<MotorIOTalonFX>{
+public class Hood extends ServoMotorSubsystem<MotorIOTalonFX> {
+    
+    // public static final Setpoint KITBOT = Setpoint.withPositionSetpoint(HoodConstants.kKitbotPosition);
     public static final Setpoint ZERO = Setpoint.withPositionSetpoint(HoodConstants.kMinAngle);
     
     public Hood() {
@@ -14,6 +16,7 @@ public class Hood extends ServoMotorSubsystem<MotorIOTalonFX>{
             HoodConstants.kEpsilonThreshold,
             HoodConstants.getServoHomingConfig()
         );
+        
         setCurrentPosition(HoodConstants.kMinAngle);
     }
 }
