@@ -30,6 +30,13 @@ public class FeederConstants {
 
     public static TalonFXConfiguration getFXConfig() {
         TalonFXConfiguration config = new TalonFXConfiguration();
+		config.Slot0.kP = 7.0;
+		config.Slot0.kI = 0.0;
+		config.Slot0.kD = 0.0;
+		config.Slot0.kS = 5.7;
+		config.Slot0.kV = 0.09;
+		config.Slot0.kA = 0.0;
+
 
         config.CurrentLimits.StatorCurrentLimitEnable = false;//Robot.isReal();
         config.CurrentLimits.StatorCurrentLimit = 150;

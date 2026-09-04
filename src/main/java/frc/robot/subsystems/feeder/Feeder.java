@@ -12,6 +12,6 @@ public class Feeder extends MotorSubsystem<MotorIOTalonFX>{
     public static final Setpoint STUFF = Setpoint.withVoltageSetpoint(FeederConstants.kStuffVoltage);
 
     public Feeder() {
-        super(FeederConstants.getMotorIO(), "Conveyor");
+        super(FeederConstants.getMotorIO(), "Feeder");
     }
 }
