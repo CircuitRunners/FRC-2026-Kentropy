@@ -28,7 +28,6 @@ public class VisionConstants {
       FieldLayout.kAprilTagMap;
 
   public static String leftCameraName = "Left_Thrifty";
-  public static String rightCameraName = "Right_Thrifty";
 
   public static Transform3d robotToRight = 
       new Transform3d(

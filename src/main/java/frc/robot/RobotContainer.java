@@ -12,6 +12,7 @@ import com.ctre.phoenix6.swerve.SwerveModule.DriveRequestType;
 import com.ctre.phoenix6.swerve.SwerveRequest;
 
 import choreo.auto.AutoFactory;
+import edu.wpi.first.wpilibj.DataLogManager;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.RobotBase;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
@@ -150,9 +151,8 @@ public class RobotContainer {
         for (SubsystemBase s : new SubsystemBase[] {
 	// 		// intakeDeploy,
 	// 		// intakeRollers,
-	// 		// conveyor,
+	// 		// feeder,
 	// 		// superstructure,
-    //      // kicker,
             // shooter,
             // hood
 		}) {

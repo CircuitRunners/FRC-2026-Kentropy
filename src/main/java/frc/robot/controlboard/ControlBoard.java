@@ -18,6 +18,7 @@ import frc.robot.subsystems.intakeDeploy.IntakeDeploy;
 import frc.robot.subsystems.intakeDeploy.IntakeDeployConstants;
 import frc.robot.subsystems.intakeRollers.IntakeRollers;
 import frc.robot.subsystems.shooter.Shooter;
+import frc.robot.subsystems.shooter.ShooterConstants;
 import frc.robot.subsystems.superstructure.Superstructure;
 
 public class ControlBoard {
@@ -80,7 +81,7 @@ public class ControlBoard {
 
         driver.leftBumper().onTrue(s.stowIntake());
 
-		driver.x().whileTrue(shooter.setpointCommand(Setpoint.withVoltageSetpoint(Units.Volts.of(4.67))).andThen(Commands.waitSeconds(3)).andThen(feeder.setpointCommand(Feeder.FEED_FORWARD).alongWith(intakeDeploy.setpointCommand(IntakeDeploy.STOW)))).onFalse(Commands.parallel(feeder.setpointCommand(Feeder.IDLE),
+		driver.x().whileTrue(shooter.setpointCommand(Setpoint.withVoltageSetpoint(Units.Volts.of(ShooterConstants.shooterVoltageSetpoint))).andThen(Commands.waitSeconds(3)).andThen(feeder.setpointCommand(Feeder.FEED_FORWARD).alongWith(intakeDeploy.setpointCommand(IntakeDeploy.STOW)))).onFalse(Commands.parallel(feeder.setpointCommand(Feeder.IDLE),
 		shooter.setpointCommand(Shooter.IDLE)));
 
         // driver.x()
