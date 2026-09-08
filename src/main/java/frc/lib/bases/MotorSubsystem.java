@@ -52,8 +52,8 @@ public class MotorSubsystem<IO extends MotorIO> extends SubsystemBase {
 	 */
 	@Override
 	public void initSendable(SendableBuilder builder) {
-		// super.initSendable(builder);
-		// io.initSendable(builder);
+		super.initSendable(builder);
+		io.initSendable(builder);
 	}
 
 	/**

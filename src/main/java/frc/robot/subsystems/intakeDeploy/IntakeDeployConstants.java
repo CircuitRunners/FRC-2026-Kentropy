@@ -27,10 +27,10 @@ public class IntakeDeployConstants {
 
     //Design has no exact angle values so we larp them then tune - true, except deploy is gonna be 0 cuz the intake is horizontal at that point
 	public static final Angle kDeployPosition = Units.Degrees.of(0);
-	public static final Angle kStowPosition = Units.Degrees.of(125.5);
+	public static final Angle kStowPosition = Units.Degrees.of(130);
 
 	public static final Distance kArmLength = Units.Inches.of(14.0);
-	public static final AngularVelocity kDefaultCruiseVelocity = Units.RotationsPerSecond.of(0.6);
+	public static final AngularVelocity kDefaultCruiseVelocity = Units.RotationsPerSecond.of(1.0);
 	public static final AngularAcceleration kDefaultAcceleration = Units.RotationsPerSecondPerSecond.of(15.0);
 
 	public static final Angle kEpsilonThreshold = Units.Degrees.of(8.0);
@@ -39,6 +39,7 @@ public class IntakeDeployConstants {
     public static TalonFXConfiguration getFXConfig() {
         TalonFXConfiguration config = new TalonFXConfiguration();
         config.Slot0.kP = 40.0;
+        config.Slot0.kI = 15.0;
         config.Slot0.kD = 0.0;
         config.Slot0.kS = 0.0;
         config.Slot0.kG = 0.7;

@@ -1,5 +1,6 @@
 package frc.robot.controlboard;
 
+import edu.wpi.first.math.filter.Debouncer.DebounceType;
 import edu.wpi.first.units.Units;
 import edu.wpi.first.units.measure.Time;
 import edu.wpi.first.wpilibj.GenericHID.RumbleType;
@@ -79,16 +80,15 @@ public class ControlBoard {
  				.whileTrue(
  						s.runIntakeIfDeployed());
 
+		driver.rightTrigger(0.1).whileTrue(s.exhaust());
+
         driver.leftBumper().onTrue(s.stowIntake());
 
-		driver.x().whileTrue(shooter.setpointCommand(Setpoint.withVoltageSetpoint(Units.Volts.of(ShooterConstants.shooterVoltageSetpoint))).andThen(Commands.waitSeconds(3)).andThen(feeder.setpointCommand(Feeder.FEED_FORWARD).alongWith(intakeDeploy.setpointCommand(IntakeDeploy.STOW)))).onFalse(Commands.parallel(feeder.setpointCommand(Feeder.IDLE),
-		shooter.setpointCommand(Shooter.IDLE)));
-
-        // driver.x()
-		// .and(() -> s.ignoreHubState || hubActiveOrPassing.getAsBoolean())
-		// .and(driver.leftTrigger(0.1).negate())
-		// .and(inLaunchingTolerance).debounce(0.1, DebounceType.kFalling)
-		// .whileTrue(s.shootWhenReadySqueeze());
+        driver.x()
+		.and(() -> s.ignoreHubState || hubActiveOrPassing.getAsBoolean())
+		.and(driver.leftTrigger(0.1).negate())
+		.and(inLaunchingTolerance).debounce(0.1, DebounceType.kFalling)
+		.whileTrue(s.shootWhenReadySqueeze());
 
         driver.povDown().whileTrue(drive.brake());
 

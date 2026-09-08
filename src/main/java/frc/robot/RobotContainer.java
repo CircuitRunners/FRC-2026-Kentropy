@@ -24,6 +24,7 @@ import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
+import frc.lib.command.ContinuousConditionalCommand;
 import frc.lib.drive.DriveMaintainingHeading;
 import frc.lib.logging.LogUtil;
 import frc.lib.util.HubShiftUtil;
@@ -68,8 +69,8 @@ public class RobotContainer {
     private final ShotCalculator shotCalculator = ShotCalculator.getInstance(drive);
 
     private Optional<Boolean> autoWinOverride = Optional.empty();
-    private boolean disableAutoSpinup = false;
-    private boolean disableStuff = false;
+    private boolean disableAutoSpinup = true;
+    private boolean disableStuff = true;
 
     public ShotCalculator getShotCalculator() {
         return shotCalculator;
@@ -123,38 +124,38 @@ public class RobotContainer {
 
         SmartDashboard.putData("Auto Shoot All Fuel Time", autoShootAllFuelTime);
 
-        // shooter.setDefaultCommand(
-        // new ContinuousConditionalCommand(
-        //     shooter.setpointCommand(Shooter.IDLE),
-        //     shooter.followSetpointCommand(
-        //         () -> {
-        //           var parameters = ShotCalculator.getInstance(drive).getParameters();
-        //           var shift = HubShiftUtil.getShiftedShiftInfo();
-        //           if (!parameters.passing()
-        //               && (shift.active()
-        //                   || shift.remainingTime() < 5.0
-        //                   || superstructure.ignoreHubState)) {
-        //             return superstructure.shooterSetpoint;
-        //           } else {
-        //             return ShotCalculator.passingIdleSpeed;
-        //           }
-        //         }),
-        //     () -> disableAutoSpinup));
+        shooter.setDefaultCommand(
+        new ContinuousConditionalCommand(
+            shooter.setpointCommand(Shooter.IDLE),
+            shooter.followSetpointCommand(
+                () -> {
+                  var parameters = ShotCalculator.getInstance(drive).getParameters();
+                  var shift = HubShiftUtil.getShiftedShiftInfo();
+                  if (!parameters.passing()
+                      && (shift.active()
+                          || shift.remainingTime() < 5.0
+                          || superstructure.ignoreHubState)) {
+                    return superstructure.shooterSetpoint;
+                  } else {
+                    return ShotCalculator.passingIdleSpeed;
+                  }
+                }),
+            () -> disableAutoSpinup));
 
-        // feeder.setDefaultCommand(
-        //     new ContinuousConditionalCommand(
-        //         feeder.setpointCommand(Feeder.IDLE),
-        //         superstructure.stuff(),
-        //         () -> disableStuff)
-        // );
+        feeder.setDefaultCommand(
+            new ContinuousConditionalCommand(
+                feeder.setpointCommand(Feeder.IDLE),
+                superstructure.stuff(),
+                () -> disableStuff)
+        );
 
         for (SubsystemBase s : new SubsystemBase[] {
 	// 		// intakeDeploy,
 	// 		// intakeRollers,
 	// 		// feeder,
 	// 		// superstructure,
-            // shooter,
-            // hood
+            shooter,
+            hood
 		}) {
 			SmartDashboard.putData(s);
 		}

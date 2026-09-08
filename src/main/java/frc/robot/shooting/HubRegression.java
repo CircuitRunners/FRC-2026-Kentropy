@@ -4,11 +4,11 @@ public class HubRegression {
         public static double[][] kHoodManualAngle = {
                         // @x --> distance from target (in meters)
                         // @y --> hood angle (in degrees)
-                        { 1.3, 9.0}, // hub
-                        { 2.0, 9.0 }, // corner hub
+                        { 1.3, 9.0},
+                        { 2.0, 9.0 },
                         { 3.0, 17.0},
                         { 4.0, 23.0 },
-                        { 5.0, 28.0 }, // tower
+                        { 5.0, 28.0 },
         };
 
         public static double[][] kFlywheelManualRPM = {

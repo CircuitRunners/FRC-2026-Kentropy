@@ -4,6 +4,7 @@ import java.util.Set;
 
 import frc.lib.io.trigger.CANRangeSensorIO;
 import frc.lib.util.FieldLayout;
+import frc.lib.util.TunableNumber;
 import frc.robot.subsystems.superstructure.SuperstructureConstants.CANRanges.BallTunnel;
 import frc.robot.subsystems.superstructure.SuperstructureConstants.CANRanges.Hopper;
 import edu.wpi.first.math.geometry.Pose2d;
@@ -12,6 +13,7 @@ import edu.wpi.first.units.Units;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.RobotState;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
@@ -78,23 +80,23 @@ public class Superstructure extends SubsystemBase {
     }
 
     public void updateShooterSetpoint() {
-      //shooterSetpoint = Setpoint.withVelocitySetpoint(Units.RPM.of(new TunableNumber("Shooter Vel", 1625.0, true).get()));
-        shooterSetpoint = 
-            Setpoint.withVelocitySetpoint(
-              Units.RPM.of(
-              ShotCalculator.getInstance(drive)
-              .getParameters()
-              .flywheelSpeed()).plus(shooterIncrement));
+      shooterSetpoint = Setpoint.withVelocitySetpoint(Units.RPM.of(new TunableNumber("Shooter Vel", 1900.0, true).get()));
+        // shooterSetpoint = 
+        //     Setpoint.withVelocitySetpoint(
+        //       Units.RPM.of(
+        //       ShotCalculator.getInstance(drive)
+        //       .getParameters()
+        //       .flywheelSpeed()).plus(shooterIncrement));
     }
 
     public void updateHoodSetpoint() {
-    //hoodSetpoint = Setpoint.withPositionSetpoint(Units.Degrees.of(new TunableNumber("Hood Angle", 20.0, true).get()));
-        hoodSetpoint = 
-            Setpoint.withPositionSetpoint(
-              Units.Degrees.of(
-              ShotCalculator.getInstance(drive)
-              .getParameters()
-              .hoodAngle()));
+    hoodSetpoint = Setpoint.withPositionSetpoint(Units.Degrees.of(new TunableNumber("Hood Angle", 22.0, true).get()));
+        // hoodSetpoint = 
+        //     Setpoint.withPositionSetpoint(
+        //       Units.Degrees.of(
+        //       ShotCalculator.getInstance(drive)
+        //       .getParameters()
+        //       .hoodAngle()));
     }
 
     public void updateHeadingSetpoint() {
@@ -222,8 +224,9 @@ public class Superstructure extends SubsystemBase {
 
     public Command squeeze() {
       return Commands.sequence(
-        Commands.waitUntil(() -> !stuffReady()),
-        intakeDeploy.setpointCommandWithWait(IntakeDeploy.STOW))
+        // Commands.waitUntil(() -> !stuffReady()),
+        intakeDeploy.setpointCommandWithWait(IntakeDeploy.STOW),
+        Commands.waitUntil(() -> false))
         .withName("Squeeze")
         .finallyDo(() ->
           intakeDeploy.applySetpoint(IntakeDeploy.DEPLOY)
@@ -257,7 +260,12 @@ public class Superstructure extends SubsystemBase {
     }
 
     public Command stuff() {
-        return feeder.setpointCommand(Feeder.STUFF).onlyIf(() -> stuffReady()).until(() -> stuffDone()).finallyDo(() -> feeder.setpointCommand(Feeder.IDLE));
+        return feeder.followSetpointCommand(() -> Feeder.STUFF)
+          .onlyIf(() -> stuffReady())
+          .until(() -> stuffDone())
+          .finallyDo(() -> {
+            feeder.setNeutralBrake(true);
+            feeder.setpointCommand(Feeder.IDLE);});
     }
 
     public boolean shouldHeadingLock() {

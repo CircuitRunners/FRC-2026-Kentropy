@@ -23,7 +23,7 @@ import frc.robot.Robot;
 public class ShooterConstants {
 	public static final double shooterVoltageSetpoint = 4.67;  //Usually 4.67
     public static final double kGearing = 30.0 / 20.0;
-    public static Transform2d robotToShooter = new Transform2d(Units.Inches.of(-6.881), Units.Inches.of(0), Rotation2d.kZero);
+    public static Transform2d robotToShooter = new Transform2d(Units.Inches.of(8.029), Units.Inches.of(0), Rotation2d.kZero);
 
 	public static final AngularVelocity kIdleSpinup = Units.RPM.of(1500);
 
@@ -32,12 +32,12 @@ public class ShooterConstants {
 
     public static TalonFXConfiguration getFXConfig() {
         TalonFXConfiguration config = new TalonFXConfiguration();
-        config.Slot0.kP = 7;
-		config.Slot0.kI = 0.0;
-        config.Slot0.kD = 0.0;
-        config.Slot0.kS = 4.9;
-        config.Slot0.kV = 0.035;
-        config.Slot0.kA = 0.0;
+        config.Slot1.kP = 15.0;
+		config.Slot1.kI = 0.0;
+        config.Slot1.kD = 0.0;
+        config.Slot1.kS = 4.0;
+        config.Slot1.kV = 0.0625;
+        config.Slot1.kA = 0.0;
 
         config.CurrentLimits.StatorCurrentLimitEnable = false; //Robot.isReal();
         config.CurrentLimits.StatorCurrentLimit = 120.0;
@@ -75,11 +75,11 @@ public class ShooterConstants {
 	}
 
     public static MotorIOTalonFX getMotorIO() {
-		if (Robot.isReal()) {
+		// if (Robot.isReal()) {
 			return new MotorIOTalonFX(getIOConfig());
-		} else {
-			return new MotorIOTalonFXSim(getIOConfig(), new RollerSim(getSimConstants()));
-		}
+		// } else {
+		// 	return new MotorIOTalonFXSim(getIOConfig(), new RollerSim(getSimConstants()));
+		// }
 	}
 
     public static RollerSimConstants getSimConstants() {
