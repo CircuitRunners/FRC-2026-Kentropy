@@ -12,6 +12,7 @@ import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.Distance;
 import edu.wpi.first.units.measure.Time;
 import edu.wpi.first.wpilibj.Timer;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import frc.lib.logging.LogUtil;
 import frc.lib.util.DelayedBoolean;
@@ -119,9 +120,9 @@ public class PIDToPoseCommand extends Command {
                 drive,
                 superstructure,
 				rawEndPose.transformBy(new Transform2d(new Translation2d(), Rotation2d.k180deg)),
-				SuperstructureConstants.getAutoAlignScoringDistanceEpsilon(),
-				SuperstructureConstants.getAutoAlignScoringAngleEpsilon(),
-				SuperstructureConstants.getAutoAlignScoringDelay(),
+				Units.Inches.of(0),
+				Units.Degrees.of(0),
+				Units.Seconds.of(0),
 				rawEndPose.getRotation(),
 				DriveConstants.mAutoAlignTranslationController,
 				DriveConstants.mAutoAlignHeadingController);
@@ -174,7 +175,7 @@ public class PIDToPoseCommand extends Command {
     @Override
 	public void initialize() {
 		if (superstructure != null) {
-            superstructure.setPathFollowing(true);
+            // superstructure.setPathFollowing(true);
         }
 	}
 
@@ -188,7 +189,7 @@ public class PIDToPoseCommand extends Command {
 
     @Override
 	public void end(boolean interrupted) {
-		superstructure.setPathFollowing(false);
+		// superstructure.setPathFollowing(false);
 		drive.getDrivetrain().setControl(new SwerveRequest.ApplyRobotSpeeds());
 	}
 
