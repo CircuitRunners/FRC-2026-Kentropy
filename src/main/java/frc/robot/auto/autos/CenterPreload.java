@@ -21,16 +21,19 @@ import frc.robot.subsystems.drive.Drive;
 import frc.robot.subsystems.superstructure.Superstructure;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 public class CenterPreload extends AutoModeBase {
-
+    private boolean flip = false;
     private void getStr() {
         var temp = SmartDashboard.getString("auto string sequence", "error");
         // return SmartDashboard.putString("auto string sequence", autoSequence);
         currentAutonArr = temp.split("\\s+");
-        // for (int i = 0; i < 10; i++) {
-        //     for (String s: currentAutonArr) {
-        //     }
-        // }
+        if (currentAutonArr[currentAutonArr.length - 1].equals("Right")) {
+            flip = true;
+        } else {
+            flip = false;
+        }
     }
+
+
     private String[] currentAutonArr = {};
     private ArrayList<String> available_commands = new ArrayList<>(List.of(
         "NeutralToShoot",
@@ -66,38 +69,38 @@ public class CenterPreload extends AutoModeBase {
         "TrenchToSillyBump"
     ));
     private Command getCmd() {
-        // if (currentAutonArr.length == 0) {
-        //     return Commands.none();
-        // }
-        // var str = currentAutonArr[0];
+
         Command str = Commands.none();
-        for (String s: currentAutonArr) {
+        boolean id = false;
+        for (int i = 0; i < currentAutonArr.length; i++) {
+            String s = currentAutonArr[i];
+            
             if (available_commands.contains(s)){
-                str = str.andThen(cmdWithAccuracy(trajectory("left" + s, false)));
+                if (id == true){
+                    str = str.andThen(cmdWithAccuracy(trajectory("left" + s, flip)));
+                }else{
+                    str = str.andThen(
+                        Commands.deadline(
+                            cmdWithAccuracy(trajectory("left" + s, flip)).alongWith(Commands.runOnce(() -> superstructure.brakeIntakeRollers(true))),
+                            Commands.sequence(
+                                superstructure.deployIntake(),
+                                Commands.runOnce(() -> superstructure.brakeIntakeRollers(false)),
+                                superstructure.runIntakeIfDeployed()
+                            )
+                            )
+                    );
+                }
                 if (shootCommands.contains(s)){
                     str = str.andThen(Commands.waitSeconds(AutoConstants.shootAllFuelTime));
                 }
             }
         }
-        // if (available_commands.contains(str)){
-        //     return cmdWithAccuracy(trajectory("left" +str, false));
-        // }
-        // return Commands.none();
+
         return str;
     }
 
     private Command resetStarting(){
-        // if (currentAutonArr.length == 0) {
-
-        //     return Commands.none();
-        // }
-
-        Command w= AutoHelpers.resetPoseIfWithoutEstimate(trajectory("left" + currentAutonArr[0], false).getInitialPose().get(), drive);
-        for (int i = 0; i < 10; i++) {
-            for (String s: currentAutonArr) {
-                System.out.println(s);
-            }
-        }
+        Command w= AutoHelpers.resetPoseIfWithoutEstimate(trajectory("left" + currentAutonArr[0], flip).getInitialPose().get(), drive);
         return w;
     }
     public CenterPreload(Drive drive, Superstructure superstructure, AutoFactory factory) {
@@ -106,10 +109,7 @@ public class CenterPreload extends AutoModeBase {
         prepRoutine(
             Commands.defer(() -> Commands.runOnce(() -> getStr()), Set.of(drive)),
             Commands.defer(() -> resetStarting(), Set.of(drive)),
+            Commands.runOnce(() -> superstructure.brakeIntakeRollers(true)),
             Commands.defer(() -> getCmd(), Set.of(drive)));
-
-
-
     }
 }
-

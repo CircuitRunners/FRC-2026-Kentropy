@@ -28,7 +28,7 @@ public class AutoModeBase {
 	private static Stopwatch stopwatch = new Stopwatch();
 	private static AutoType side;
 	public static Drive drive;
-	private static Superstructure superstructure;
+	public static Superstructure superstructure;
 
 
 	public AutoModeBase(Drive drive, Superstructure superstructure, AutoFactory factory, String name) {
