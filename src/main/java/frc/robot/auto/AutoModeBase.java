@@ -27,7 +27,7 @@ public class AutoModeBase {
     private static AutoRoutine routine;
 	private static Stopwatch stopwatch = new Stopwatch();
 	private static AutoType side;
-	private static Drive drive;
+	public static Drive drive;
 	private static Superstructure superstructure;
 
 
