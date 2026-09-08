@@ -25,7 +25,7 @@ public class IntakeDeploy extends ServoMotorSubsystem<MotorIOTalonFX> {
             IntakeDeployConstants.kEpsilonThreshold
         );
         //why stow? - cuz intake has to be in frame perimeter and stow is in frame perimeter, and motor needs to know that it starts in that position
-        setCurrentPosition(IntakeDeployConstants.kStowPosition);
+        setCurrentPosition(IntakeDeployConstants.kDeployPosition);
     }
 
     //why? - on entropy, this was used to make the intake rise slower than it deployed

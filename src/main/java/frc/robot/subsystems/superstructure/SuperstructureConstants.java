@@ -1,12 +1,8 @@
 package frc.robot.subsystems.superstructure;
 
 import static edu.wpi.first.units.Units.Degrees;
-import static edu.wpi.first.units.Units.DegreesPerSecond;
 import static edu.wpi.first.units.Units.Inches;
 import static edu.wpi.first.units.Units.Meters;
-import static edu.wpi.first.units.Units.MetersPerSecond;
-import static edu.wpi.first.units.Units.Milliseconds;
-import static edu.wpi.first.units.Units.Percent;
 import static edu.wpi.first.units.Units.Seconds;
 
 import com.ctre.phoenix6.configs.CANrangeConfiguration;
@@ -15,6 +11,7 @@ import com.ctre.phoenix6.configs.ProximityParamsConfigs;
 import com.ctre.phoenix6.configs.ToFParamsConfigs;
 import com.ctre.phoenix6.signals.UpdateModeValue;
 
+import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.Distance;
 import edu.wpi.first.units.measure.Time;
 import frc.lib.io.trigger.CANRangeSensorIO;
@@ -26,7 +23,19 @@ import frc.robot.Robot;
 
 public class SuperstructureConstants {
 
-    	class CANRanges {
+	public static Distance getAutoAlignScoringDistanceEpsilon() {
+		return Inches.of(0);
+	}
+	
+	public static Angle getAutoAlignScoringAngleEpsilon() {
+		return Degrees.of(0);
+	}
+
+	public static Time getAutoAlignScoringDelay() {
+		return Seconds.of(0);
+	}
+
+    class CANRanges {
 		private static final double MIN_SIGNAL_THRESHOLD = 2500;
 
 		public static final CANrangeConfiguration createBaseConfig() {

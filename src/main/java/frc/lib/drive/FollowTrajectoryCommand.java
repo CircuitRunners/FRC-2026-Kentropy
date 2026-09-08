@@ -18,7 +18,6 @@ import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.Distance;
 import edu.wpi.first.units.measure.Time;
 import edu.wpi.first.wpilibj.Timer;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import frc.lib.logging.LogUtil;
 import frc.lib.util.DelayedBoolean;
@@ -26,7 +25,6 @@ import frc.lib.util.SynchronousPIDF;
 import frc.lib.util.Util;
 import frc.robot.subsystems.drive.Drive;
 import frc.robot.subsystems.drive.DriveConstants;
-import frc.robot.subsystems.superstructure.SuperstructureConstants;
 
 public class FollowTrajectoryCommand extends Command{
     Drive drive;

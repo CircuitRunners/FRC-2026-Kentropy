@@ -8,30 +8,21 @@ import com.ctre.phoenix6.signals.StaticFeedforwardSignValue;
 
 import edu.wpi.first.units.Units;
 import edu.wpi.first.units.measure.Angle;
-import edu.wpi.first.units.measure.Time;
 import frc.lib.bases.ServoMotorSubsystem.ServoHomingConfig;
 import frc.lib.io.MotorIOTalonFX;
 import frc.lib.io.MotorIOTalonFX.MotorIOTalonFXConfig;
 import frc.robot.Ports;
 
 public class HoodConstants {
+    public static final double kGearing = (36.0 / 12.0) * (160.0 / 10.0);
 
-    public static final double kGearing = (25.0 / 12.0) * (181.0 / 10.0);
-
-    public static final Angle kMaxAngle = Units.Degrees.of(43.3);
-    public static final Angle kMinAngle = Units.Degrees.of(20.0); // 8.2 higher
+    public static final Angle kMaxAngle = Units.Degrees.of(37.0);
+    public static final Angle kMinAngle = Units.Degrees.of(9.0);
 
     public static final Angle kEpsilonThreshold = Units.Degrees.of(1.0);
-    
-    public static final Time retractTime = Units.Seconds.of(0.1);
-
+	
     public static TalonFXConfiguration getFXConfig() {
-
         TalonFXConfiguration config = new TalonFXConfiguration();
-        config.Slot0.kP = 110.0;
-        config.Slot0.kD = 0.0;
-        config.Slot0.kS = 0.33;
-        config.Slot0.kG = 0.3;
 
 		config.Slot2.kP = 1000.0;
 		config.Slot2.kD = 110.0;
@@ -67,27 +58,27 @@ public class HoodConstants {
 		return config;
     }
 
-    public static MotorIOTalonFXConfig getIOconfig() {
-        MotorIOTalonFXConfig config = new MotorIOTalonFXConfig();
-        config.mainConfig = getFXConfig();
-        config.mainID = Ports.HOOD.id;
-        config.mainBus = Ports.HOOD.bus;
-        config.time = Units.Seconds;
-        config.unit = Units.Rotations;
-        return config;
-    }
+    public static MotorIOTalonFXConfig getIOConfig() {
+		MotorIOTalonFXConfig config = new MotorIOTalonFXConfig();
+		config.mainConfig = getFXConfig();
+		config.mainID = Ports.HOOD.id;
+		config.mainBus = Ports.HOOD.bus;
+		config.time = Units.Seconds;
+		config.unit = Units.Rotations;
+		return config;
+	}
 
     public static MotorIOTalonFX getMotorIO() {
-        return new MotorIOTalonFX(getIOconfig());
-    }
+		return new MotorIOTalonFX(getIOConfig());
+	}
 
     public static ServoHomingConfig getServoHomingConfig() {
-        ServoHomingConfig config = new ServoHomingConfig();
-        config.kHomePosition = kMinAngle;
-        config.kHomingTimeout = Units.Seconds.of(0.2);
-        config.kHomingVoltage = Units.Volts.of(-1.0);
-        config.kSetHomedVelocity = Units.DegreesPerSecond.of(1.0);
+		ServoHomingConfig config = new ServoHomingConfig();
+		config.kHomePosition = kMinAngle;
+		config.kHomingTimeout = Units.Seconds.of(0.2);
+		config.kHomingVoltage = Units.Volts.of(-1.0);
+		config.kSetHomedVelocity = Units.DegreesPerSecond.of(1.0);
 
-        return config;
-    }
+		return config;
+	}
 }

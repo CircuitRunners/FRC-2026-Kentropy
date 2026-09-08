@@ -34,8 +34,6 @@ import edu.wpi.first.math.geometry.Twist2d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.units.Units;
 import edu.wpi.first.units.measure.Distance;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
-import frc.lib.logging.LogUtil;
 import frc.lib.util.FieldLayout;
 import frc.lib.util.Util;
 import frc.lib.io.MotorIO.Setpoint;
