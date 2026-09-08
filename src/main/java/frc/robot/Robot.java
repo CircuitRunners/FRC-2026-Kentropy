@@ -25,6 +25,7 @@ import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import frc.lib.logging.LogUtil.GcStatsCollector;
 import frc.lib.logging.LoggedTracer;
 import frc.lib.util.Stopwatch;
+import frc.robot.auto.AutoModeSelector;
 import frc.robot.energy.BatteryLogger;
 
 public class Robot extends TimedRobot {
@@ -35,14 +36,16 @@ public class Robot extends TimedRobot {
     public static final BatteryLogger batteryLogger = new BatteryLogger();
     private final BatteryIOInputs batteryInputs = new BatteryIOInputs();
     private final GcStatsCollector m_gcStatsCollector = new GcStatsCollector();
-
-    // private AutoModeSelector mAutoModeSelector;
+// private AutoModeSelector mAutoModeSelector;
+    private AutoModeSelector mAutoModeSelector;
     // private static String mPreviousAutoName;
 
 
     private long disabledLoopCount = 0;
     public Robot() {
         mRobotContainer = new RobotContainer();
+        mAutoModeSelector = new AutoModeSelector(mRobotContainer.drive, mRobotContainer.superstructure, RobotConstants.mAutoFactory);
+        
         DriverStation.silenceJoystickConnectionWarning(true);
         SignalLogger.enableAutoLogging(false);
         SignalLogger.stop();
@@ -82,7 +85,10 @@ public class Robot extends TimedRobot {
     public void robotInit() {
         RobotController.setBrownoutVoltage(Units.Volts.of(RobotConstants.kBrownoutVoltage));
         DataLogManager.start();
+        SmartDashboard.putData("Auto Chooser", mAutoModeSelector.getAutoChooser()); 
+        
     }
+
 
     @Override
     public void disabledInit() {
@@ -113,6 +119,10 @@ public class Robot extends TimedRobot {
     @Override
     public void autonomousInit() {
         DataLogManager.log("Auto Started");
+        mAutonomousCommand = mAutoModeSelector.getSelectedCommand();
+        if (mAutonomousCommand != null) {
+			CommandScheduler.getInstance().schedule(mAutonomousCommand);
+		}
     }
 
     @Override
