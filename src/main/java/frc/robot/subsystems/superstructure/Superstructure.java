@@ -1,6 +1,7 @@
 package frc.robot.subsystems.superstructure;
 
 import java.util.Set;
+import java.util.function.DoubleSupplier;
 
 import frc.lib.io.trigger.CANRangeSensorIO;
 import frc.lib.util.FieldLayout;
@@ -20,6 +21,7 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.lib.io.MotorIO.Setpoint;
 import frc.robot.Robot;
 import frc.robot.RobotConstants;
+import frc.robot.RobotContainer;
 import frc.robot.controlboard.ControlBoardConstants;
 import frc.robot.shooting.ShotCalculator;
 import frc.robot.subsystems.drive.Drive;
@@ -251,6 +253,31 @@ public class Superstructure extends SubsystemBase {
       return Commands.defer(() ->
       new PIDToPoseCommand(drive, this, new Pose2d(drive.getPose().getTranslation(), ShotCalculator.getInstance(drive).getParameters().heading()), Units.Inches.of(6.0), Units.Degrees.of(5)), Set.of(drive));
     }
+
+    public DoubleSupplier getShootingTimeoutSeconds() {
+        return () -> RobotContainer.autoShootAllFuelTime.getSelected();
+    }
+
+    public Command timeoutShootWhenReady() {
+    return Commands.defer(() ->
+        shootWhenReadySqueeze()
+            .raceWith(
+                Commands.waitSeconds(getShootingTimeoutSeconds().getAsDouble())
+            ),
+			Set.of(this)
+    	);
+	}
+
+    public Command autoShootCommand() {
+      return Commands.defer(() ->
+        Commands.sequence(
+          drive.stopDrivetrain(),
+          turnToHubAuto().withTimeout(1.0),
+          timeoutShootWhenReady()
+        ), Set.of(drive, shooter)
+      );
+    }
+
 
     public void brakeIntakeRollers(boolean wantsBrake) {
       if (intakeBraked != wantsBrake) {

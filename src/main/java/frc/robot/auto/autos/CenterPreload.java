@@ -18,10 +18,28 @@ import java.util.Set;
 
 import choreo.auto.AutoFactory;
 import frc.robot.subsystems.drive.Drive;
+import frc.robot.subsystems.feeder.Feeder;
+import frc.robot.subsystems.hood.Hood;
+import frc.robot.subsystems.intakeDeploy.IntakeDeploy;
+import frc.robot.subsystems.intakeRollers.IntakeRollers;
+import frc.robot.subsystems.shooter.Shooter;
 import frc.robot.subsystems.superstructure.Superstructure;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+
 public class CenterPreload extends AutoModeBase {
+
     private boolean flip = false;
+
+    public CenterPreload(Drive drive, Superstructure superstructure, AutoFactory factory) {
+        super(drive, superstructure, factory, "Center Preload");
+
+        prepRoutine(
+            Commands.defer(() -> Commands.runOnce(() -> getStr()), Set.of(drive)),
+            Commands.defer(() -> resetStarting(), Set.of(drive)),
+            Commands.runOnce(() -> superstructure.brakeIntakeRollers(true)),
+            Commands.defer(() -> getCmd(), Set.of(drive)));
+    }
+
     private void getStr() {
         var temp = SmartDashboard.getString("auto string sequence", "error");
         // return SmartDashboard.putString("auto string sequence", autoSequence);
@@ -33,40 +51,27 @@ public class CenterPreload extends AutoModeBase {
         }
     }
 
-
     private String[] currentAutonArr = {};
     private ArrayList<String> available_commands = new ArrayList<>(List.of(
-        "NeutralToShoot",
-        "NeutralToShootClose",
-        "NeutralToShootGreedy",
-        "NeutralToShootBump",
-        "NeutralToShootBumpClose",
-        "NeutralToShootBumpGreedy",
-        "ShootToNeutral",
-        "ShootToNeutralGreedy",
-        "ShootToNeutralClose",
-        "TrenchToNeutral",
-        "TrenchToNeutralGreedy",
-        "TrenchToNeutralClose",
-        "DepotToCenterShoot",
-        "CenterToDepot",
-        "ShootToSilly",
-        "ShootToSillyBump",
-        "TrenchToSilly",
-        "TrenchToSillyBump"
+        "centerDepot",
+        "depotCenter",
+        "startNeutral",
+        "startGreedy",
+        "startClose",
+        "startSilly",
+        "neutralShoot",
+        "greedyShoot",
+        "closeShoot",
+        "shootNeutral",
+        "shootGreedy",
+        "shootClose",
+        "shootSilly"
     ));
     private ArrayList<String> shootCommands = new ArrayList<>(List.of(
-        "NeutralToShoot",
-        "NeutralToShootClose",
-        "NeutralToShootGreedy",
-        "NeutralToShootBump",
-        "NeutralToShootBumpClose",
-        "NeutralToShootBumpGreedy",
-        "DepotToCenterShoot",
-        "ShootToSilly",
-        "ShootToSillyBump",
-        "TrenchToSilly",
-        "TrenchToSillyBump"
+        "neutralShoot",
+        "greedyShoot",
+        "closeShoot",
+        "shootSilly"
     ));
     private Command getCmd() {
 
@@ -91,7 +96,7 @@ public class CenterPreload extends AutoModeBase {
                     );
                 }
                 if (shootCommands.contains(s)){
-                    str = str.andThen(Commands.waitSeconds(AutoConstants.shootAllFuelTime));
+                    str = str.andThen(superstructure.autoShootCommand());
                 }
             }
         }
@@ -102,14 +107,5 @@ public class CenterPreload extends AutoModeBase {
     private Command resetStarting(){
         Command w= AutoHelpers.resetPoseIfWithoutEstimate(trajectory("left" + currentAutonArr[0], flip).getInitialPose().get(), drive);
         return w;
-    }
-    public CenterPreload(Drive drive, Superstructure superstructure, AutoFactory factory) {
-        super(drive, superstructure, factory, "Center Preload");
-
-        prepRoutine(
-            Commands.defer(() -> Commands.runOnce(() -> getStr()), Set.of(drive)),
-            Commands.defer(() -> resetStarting(), Set.of(drive)),
-            Commands.runOnce(() -> superstructure.brakeIntakeRollers(true)),
-            Commands.defer(() -> getCmd(), Set.of(drive)));
     }
 }
