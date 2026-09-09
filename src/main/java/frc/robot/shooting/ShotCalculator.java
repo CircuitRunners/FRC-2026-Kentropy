@@ -34,6 +34,7 @@ import edu.wpi.first.math.geometry.Twist2d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.units.Units;
 import edu.wpi.first.units.measure.Distance;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import frc.lib.util.FieldLayout;
 import frc.lib.util.Util;
 import frc.lib.io.MotorIO.Setpoint;
@@ -115,7 +116,7 @@ public class ShotCalculator {
             FieldLayout.leftBumpEnd.in(Units.Meters));
 
     static {
-        minDistance = 1.43;
+        minDistance = 1.0;
         maxDistance = 5.3;
         passingMinDistance = 5.4;
         passingMaxDistance = 17.16;
@@ -155,7 +156,7 @@ public class ShotCalculator {
                 passing ? getPassingTarget() : FieldLayout.blueHubCenter, RobotConstants.isRedAlliance);
         Pose2d launcherPosition = estimatedPose.transformBy(ShooterConstants.robotToShooter);
         double launcherToTargetDistance = target.getDistance(launcherPosition.getTranslation());
-        // SmartDashboard.putNumber("Shooter to Target", launcherToTargetDistance);
+        SmartDashboard.putNumber("Shooter to Target", launcherToTargetDistance);
 
         // Calculate field relative launcher velocity
         var robotVelocity = drive.getFieldRelativeChassisSpeeds();

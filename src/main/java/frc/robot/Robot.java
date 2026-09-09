@@ -9,6 +9,7 @@ import java.util.Optional;
 import com.ctre.phoenix6.SignalLogger;
 
 import edu.wpi.first.hal.AllianceStationID;
+import edu.wpi.first.math.kinematics.SwerveModuleState;
 import edu.wpi.first.units.Units;
 import edu.wpi.first.wpilibj.DataLogManager;
 import edu.wpi.first.wpilibj.DriverStation;
@@ -31,6 +32,8 @@ public class Robot extends TimedRobot {
     private final RobotContainer mRobotContainer;
     private Command mAutonomousCommand;
     public static final Stopwatch autoTimer = new Stopwatch();
+    private boolean autoDelayTimerRunning = false;
+    private boolean autoDelayTimerPublished = false;
 
     public static final BatteryLogger batteryLogger = new BatteryLogger();
     private final BatteryIOInputs batteryInputs = new BatteryIOInputs();
@@ -117,6 +120,9 @@ public class Robot extends TimedRobot {
 
     @Override
     public void autonomousInit() {
+        autoTimer.resetAndStart();
+        autoDelayTimerRunning = true;
+        autoDelayTimerPublished = false;
         DataLogManager.log("Auto Started");
         mAutonomousCommand = mAutoModeSelector.getSelectedCommand();
         if (mAutonomousCommand != null) {
@@ -125,10 +131,20 @@ public class Robot extends TimedRobot {
     }
 
     @Override
-    public void autonomousPeriodic() {}
+    public void autonomousPeriodic() {
+    if (autoDelayTimerRunning
+        && !autoDelayTimerPublished
+        && moduleTargetsHaveVelocity(mRobotContainer.drive.getState().ModuleStates)) {
+      SmartDashboard.putNumber("Auto Delay Time", autoTimer.getTimeAsDouble());
+      autoTimer.reset();
+      autoDelayTimerRunning = false;
+      autoDelayTimerPublished = true;
+    }
+    }
 
     @Override
     public void autonomousExit() {
+        autoDelayTimerRunning = false;
         mRobotContainer.setDriveDefault();
     }
 
@@ -160,6 +176,16 @@ public class Robot extends TimedRobot {
 
     @Override
     public void simulationPeriodic() {}
+
+    private static boolean moduleTargetsHaveVelocity(SwerveModuleState[] moduleStates) {
+    for (SwerveModuleState moduleState : moduleStates) {
+      if (Math.abs(moduleState.speedMetersPerSecond) > 0.0) {
+        return true;
+      }
+    }
+
+    return false;
+    }
 
     public static class BatteryIOInputs {
     public double batteryVoltage = 12.6;
