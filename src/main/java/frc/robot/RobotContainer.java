@@ -205,6 +205,8 @@ public class RobotContainer {
 
         SmartDashboard.putBoolean("Vision/Has Accepted Pose", vision.hasAcceptedVisionPose());
         LogUtil.recordPose2d("Vision pose", vision.getLatestVisionPose());
+
+        SmartDashboard.putString("State", Superstructure.stateToString(superstructure.state));
     }
 
     public void zeroIntakeDisabled() {

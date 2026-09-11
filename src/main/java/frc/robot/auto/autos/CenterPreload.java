@@ -34,6 +34,7 @@ public class CenterPreload extends AutoModeBase {
         super(drive, superstructure, factory, "Center Preload");
 
         prepRoutine(
+
             Commands.defer(() -> Commands.runOnce(() -> getStr()), Set.of(drive)),
             Commands.defer(() -> resetStarting(), Set.of(drive)),
             Commands.runOnce(() -> superstructure.brakeIntakeRollers(true)),
@@ -43,12 +44,16 @@ public class CenterPreload extends AutoModeBase {
     private void getStr() {
         var temp = SmartDashboard.getString("auto string sequence", "error");
         // return SmartDashboard.putString("auto string sequence", autoSequence);
+        
+
         currentAutonArr = temp.split("\\s+");
         if (currentAutonArr[currentAutonArr.length - 1].equals("Right")) {
             flip = true;
         } else {
             flip = false;
         }
+
+        System.out.println("Current Auton Array: " + String.join(", ", currentAutonArr));
     }
 
     private String[] currentAutonArr = {};
@@ -67,34 +72,62 @@ public class CenterPreload extends AutoModeBase {
         "shootClose",
         "shootSilly"
     ));
+
+
+    private ArrayList<String> intakeCommands = new ArrayList<>(List.of(
+        "centerDepot",
+        "startNeutral",
+        "startGreedy",
+        "startClose",
+        "startSilly",
+        "shootNeutral",
+        "shootGreedy",
+        "shootClose",
+        "shootSilly"
+    ));
     private ArrayList<String> shootCommands = new ArrayList<>(List.of(
         "neutralShoot",
         "greedyShoot",
         "closeShoot",
         "shootSilly"
     ));
+  
     private Command getCmd() {
-
         Command str = Commands.none();
         boolean id = false;
+        
         for (int i = 0; i < currentAutonArr.length; i++) {
             String s = currentAutonArr[i];
             
             if (available_commands.contains(s)){
                 if (id == true){
-                    str = str.andThen(cmdWithAccuracy(trajectory("left" + s, flip)));
-                }else{
+                    str = str.andThen(Commands.runOnce(() -> superstructure.brakeIntakeRollers(true)));
+                    
+                    // 1. Create the command for the current trajectory
+                    Command currentTrajectory = cmdWithAccuracy(trajectory("" + s, flip));
+                    
+                    // 2. Wrap only THIS trajectory in a deadline with the intake
+                    if (intakeCommands.contains(s)){
+                        currentTrajectory = Commands.deadline(currentTrajectory, superstructure.runIntakeIfDeployed());
+                    }
+                    
+                    // 3. Append the grouped trajectory to the main sequence
+                    str = str.andThen(currentTrajectory);
+                    
+                } else {
+                    id = true;
                     str = str.andThen(
                         Commands.deadline(
-                            cmdWithAccuracy(trajectory("left" + s, flip)).alongWith(Commands.runOnce(() -> superstructure.brakeIntakeRollers(true))),
+                            cmdWithAccuracy(trajectory("" + s, flip)).alongWith(Commands.runOnce(() -> superstructure.brakeIntakeRollers(true))),
                             Commands.sequence(
                                 superstructure.deployIntake(),
                                 Commands.runOnce(() -> superstructure.brakeIntakeRollers(false)),
                                 superstructure.runIntakeIfDeployed()
                             )
-                            )
+                        )
                     );
                 }
+                
                 if (shootCommands.contains(s)){
                     str = str.andThen(superstructure.autoShootCommand());
                 }
@@ -103,9 +136,8 @@ public class CenterPreload extends AutoModeBase {
 
         return str;
     }
-
     private Command resetStarting(){
-        Command w= AutoHelpers.resetPoseIfWithoutEstimate(trajectory("left" + currentAutonArr[0], flip).getInitialPose().get(), drive);
+        Command w= AutoHelpers.resetPoseIfWithoutEstimate(trajectory(currentAutonArr[0], flip).getInitialPose().get(), drive);
         return w;
     }
 }

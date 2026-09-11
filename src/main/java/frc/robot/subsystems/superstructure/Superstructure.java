@@ -1,5 +1,6 @@
 package frc.robot.subsystems.superstructure;
 
+import java.util.Dictionary;
 import java.util.Set;
 import java.util.function.DoubleSupplier;
 
@@ -64,7 +65,7 @@ public class Superstructure extends SubsystemBase {
 
     public double maintainHeadingEpsilon = 0.25;
 
-    private State state = State.STOW;
+    public State state = State.STOW;
 
     public Setpoint hoodSetpoint = Hood.ZERO;
     public Setpoint shooterSetpoint = Shooter.STOP;
@@ -342,5 +343,25 @@ public class Superstructure extends SubsystemBase {
       EXHAUST,
       DEPLOYED,
       SHOOTINTAKE,
+    }
+
+
+    public static String stateToString(State state) {
+      switch (state) {
+        case STOW:
+          return "Stow";
+        case SHOOTING:
+          return "Shooting";
+        case INTAKING:
+          return "Intaking";
+        case EXHAUST:
+          return "Exhaust";
+        case DEPLOYED:
+          return "Deployed";
+        case SHOOTINTAKE:
+          return "ShootIntake";
+        default:
+          return "Unknown";
+      }
     }
 }
