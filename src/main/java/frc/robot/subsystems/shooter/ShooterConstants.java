@@ -32,11 +32,11 @@ public class ShooterConstants {
 
     public static TalonFXConfiguration getFXConfig() {
         TalonFXConfiguration config = new TalonFXConfiguration();
-        config.Slot1.kP = 15.0;
+        config.Slot1.kP = 14.0;
 		config.Slot1.kI = 0.0;
         config.Slot1.kD = 0.0;
-        config.Slot1.kS = 4.0;
-        config.Slot1.kV = 0.0625;
+        config.Slot1.kS = 4.3;
+        config.Slot1.kV = 0.07;
         config.Slot1.kA = 0.0;
 
         config.CurrentLimits.StatorCurrentLimitEnable = false; //Robot.isReal();

@@ -285,7 +285,7 @@ public class MotorIOTalonFX extends MotorIO {
 		public TalonFXConfiguration mainConfig = new TalonFXConfiguration();
 		public int[] followerIDs = new int[0];
 		public CANBus[] followerBuses = new CANBus[0];
-		public TalonFXConfiguration followerConfig = new TalonFXConfiguration();
+		public TalonFXConfiguration followerConfig = mainConfig;
 		public MotorAlignmentValue[] followerMotorAlignment = new MotorAlignmentValue[0]; // either aligned or opposed
 		public ControlRequestGetter requestGetter = new ControlRequestGetter();
 	}

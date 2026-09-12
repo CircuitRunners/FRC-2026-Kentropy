@@ -15,7 +15,7 @@ public class HubRegression {
                         // @x --> distance from target (in meters)
                         // @y --> shooter velocity (in rpm)
                         { 1.3, 1675},
-                        { 2.0, 2250},
+                        { 2.0, 1800},
                         { 3.0, 2400},
                         { 4.0, 2600},
                         { 5.0, 2900},
