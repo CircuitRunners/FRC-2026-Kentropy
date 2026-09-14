@@ -121,7 +121,6 @@ public class RobotContainer {
         autoShootAllFuelTime.setDefaultOption("5.0s", 5.0);
         autoShootAllFuelTime.addOption("4.0s", 4.0);
         autoShootAllFuelTime.addOption("3.0s", 3.0);
-
         SmartDashboard.putData("Auto Shoot All Fuel Time", autoShootAllFuelTime);
 
         shooter.setDefaultCommand(
