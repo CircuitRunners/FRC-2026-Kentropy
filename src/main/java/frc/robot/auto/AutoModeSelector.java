@@ -9,8 +9,10 @@ import frc.robot.auto.autos.CenterPreload;
 import frc.robot.subsystems.drive.Drive;
 import frc.robot.subsystems.superstructure.Superstructure;
 public class AutoModeSelector {
+
 	private AutoChooser mAutoChooser = new AutoChooser();	
     private String autoSequence = "";
+
 	public AutoModeSelector(Drive drive, Superstructure superstructure, AutoFactory factory) {
 
 		mAutoChooser.addRoutine("[CENTER] Center Preload", () -> new CenterPreload(drive, superstructure, factory).getRoutine());

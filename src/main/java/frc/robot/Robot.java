@@ -26,6 +26,7 @@ import frc.lib.logging.LogUtil.GcStatsCollector;
 import frc.lib.logging.LoggedTracer;
 import frc.lib.util.Stopwatch;
 import frc.robot.auto.AutoModeSelector;
+import frc.robot.auto.autos.CenterPreload;
 import frc.robot.energy.BatteryLogger;
 
 public class Robot extends TimedRobot {
@@ -88,7 +89,7 @@ public class Robot extends TimedRobot {
         RobotController.setBrownoutVoltage(Units.Volts.of(RobotConstants.kBrownoutVoltage));
         DataLogManager.start();
         SmartDashboard.putData("Auto Chooser", mAutoModeSelector.getAutoChooser()); 
-        
+        CenterPreload.publishManifest();
     }
 
 

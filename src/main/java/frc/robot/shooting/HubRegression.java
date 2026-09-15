@@ -14,11 +14,11 @@ public class HubRegression {
         public static double[][] kFlywheelManualRPM = {
                         // @x --> distance from target (in meters)
                         // @y --> shooter velocity (in rpm)
-                        { 1.3, 1675},
-                        { 2.0, 1800},
-                        { 3.0, 2400},
-                        { 4.0, 2600},
-                        { 5.0, 2900},
+                        { 1.3, 1260},
+                        { 2.0, 1350},
+                        { 3.0, 1440},
+                        { 4.0, 1560},
+                        { 5.0, 1740},
         };
 
         public static double[][] kTimeOfFlightMap = {
