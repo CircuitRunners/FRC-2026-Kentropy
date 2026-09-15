@@ -208,6 +208,7 @@ public class Superstructure extends SubsystemBase {
                 feeder.setpointCommand(Feeder.FEED_FORWARD),
                 Commands.waitUntil(() -> false)))
       )).finallyDo(() -> {
+          feeder.setNeutralBrake(false);
           feeder.applySetpoint(Feeder.IDLE);
           shooter.applySetpoint(Shooter.IDLE);
           hood.applySetpoint(Hood.ZERO);
@@ -288,13 +289,16 @@ public class Superstructure extends SubsystemBase {
     }
 
     public Command stuff() {
-        return feeder.followSetpointCommand(() -> Feeder.STUFF)
-          .onlyIf(() -> stuffReady())
-          .until(() -> stuffDone())
-          .finallyDo(() -> {
-            feeder.setNeutralBrake(true);
-            feeder.setpointCommand(Feeder.IDLE);});
-    }
+      return Commands.repeatingSequence(
+          Commands.waitUntil(() -> stuffReady()),
+          Commands.runOnce(() -> feeder.setNeutralBrake(true)),
+          feeder.followSetpointCommand(() -> Feeder.STUFF)
+              .until(() -> stuffDone())
+      ).finallyDo(() -> {
+        feeder.applySetpoint(Feeder.IDLE);
+        feeder.setNeutralBrake(false);
+      }).withName("Stuff");
+}
 
     public boolean shouldHeadingLock() {
       return (headingLockToggle && (ControlBoardConstants.mDriverController.x().getAsBoolean() || ControlBoardConstants.mDriverController.b().getAsBoolean()));

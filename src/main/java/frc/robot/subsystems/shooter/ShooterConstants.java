@@ -35,8 +35,8 @@ public class ShooterConstants {
         config.Slot1.kP = 14.0;
 		config.Slot1.kI = 0.0;
         config.Slot1.kD = 0.0;
-        config.Slot1.kS = 4.3;
-        config.Slot1.kV = 0.07;
+        config.Slot1.kS = 4.1;
+        config.Slot1.kV = 0.095;
         config.Slot1.kA = 0.0;
 
         config.CurrentLimits.StatorCurrentLimitEnable = false; //Robot.isReal();
