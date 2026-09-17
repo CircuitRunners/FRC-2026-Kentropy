@@ -83,23 +83,23 @@ public class Superstructure extends SubsystemBase {
     }
 
     public void updateShooterSetpoint() {
-      shooterSetpoint = Setpoint.withVelocitySetpoint(Units.RPM.of(new TunableNumber("Shooter Vel", 1900.0, true).get()));
-        // shooterSetpoint = 
-        //     Setpoint.withVelocitySetpoint(
-        //       Units.RPM.of(
-        //       ShotCalculator.getInstance(drive)
-        //       .getParameters()
-        //       .flywheelSpeed()).plus(shooterIncrement));
+      // shooterSetpoint = Setpoint.withVelocitySetpoint(Units.RPM.of(new TunableNumber("Shooter Vel", 1600.0, true).get()));
+        shooterSetpoint = 
+            Setpoint.withVelocitySetpoint(
+              Units.RPM.of(
+              ShotCalculator.getInstance(drive)
+              .getParameters()
+              .flywheelSpeed()).plus(shooterIncrement));
     }
 
     public void updateHoodSetpoint() {
-    hoodSetpoint = Setpoint.withPositionSetpoint(Units.Degrees.of(new TunableNumber("Hood Angle", 22.0, true).get()));
-        // hoodSetpoint = 
-        //     Setpoint.withPositionSetpoint(
-        //       Units.Degrees.of(
-        //       ShotCalculator.getInstance(drive)
-        //       .getParameters()
-        //       .hoodAngle()));
+    // hoodSetpoint = Setpoint.withPositionSetpoint(Units.Degrees.of(new TunableNumber("Hood Angle", 9.0, true).get()));
+        hoodSetpoint = 
+            Setpoint.withPositionSetpoint(
+              Units.Degrees.of(
+              ShotCalculator.getInstance(drive)
+              .getParameters()
+              .hoodAngle()));
     }
 
     public void updateHeadingSetpoint() {
@@ -151,7 +151,7 @@ public class Superstructure extends SubsystemBase {
 
     public Command stowIntake() {
       return Commands.sequence(
-        intakeDeploy.setpointCommandWithWait(IntakeDeploy.STOW),
+        intakeDeploy.setpointCommand(IntakeDeploy.STOW),
         setIntakeStatus(false),
         setStateCommand(State.STOW))
         .withName("Stow");
@@ -229,11 +229,15 @@ public class Superstructure extends SubsystemBase {
     public Command squeeze() {
       return Commands.sequence(
         // Commands.waitUntil(() -> !stuffReady()),
-        intakeDeploy.setpointCommandWithWait(IntakeDeploy.STOW),
+        Commands.sequence(
+        intakeDeploy.setpointCommandWithWait(IntakeDeploy.STOW, Units.Amps.of(120)),
+        intakeDeploy.setpointCommand(IntakeDeploy.DEPLOY),
+        intakeDeploy.setpointCommandWithWait(IntakeDeploy.STOW)).alongWith(intakeRollers.setpointCommand(IntakeRollers.SLOWTAKE)),
         Commands.waitUntil(() -> false))
         .withName("Squeeze")
-        .finallyDo(() ->
-          intakeDeploy.applySetpoint(IntakeDeploy.DEPLOY)
+        .finallyDo(() -> {
+          intakeDeploy.applySetpoint(IntakeDeploy.DEPLOY);
+          intakeRollers.applySetpoint(IntakeRollers.IDLE);}
         );
     }
 
@@ -293,7 +297,8 @@ public class Superstructure extends SubsystemBase {
           Commands.waitUntil(() -> stuffReady()),
           Commands.runOnce(() -> feeder.setNeutralBrake(true)),
           feeder.followSetpointCommand(() -> Feeder.STUFF)
-              .until(() -> stuffDone())
+              .until(() -> stuffDone()),
+          feeder.setpointCommand(Feeder.IDLE)
       ).finallyDo(() -> {
         feeder.applySetpoint(Feeder.IDLE);
         feeder.setNeutralBrake(false);
@@ -325,7 +330,9 @@ public class Superstructure extends SubsystemBase {
     }
 
     public boolean stuffReady() {
-		  return SuperstructureConstants.CANRanges.Hopper.CAN.getDebounced();
+		  return SuperstructureConstants.CANRanges.Hopper.CAN.getDebounced() 
+      && !(state == State.SHOOTING)
+      && !(state == State.SHOOTINTAKE);
 	  }
 
 	  public boolean stuffDone() {

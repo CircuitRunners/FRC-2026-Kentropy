@@ -16,7 +16,7 @@ import frc.robot.Ports;
 public class HoodConstants {
     public static final double kGearing = (36.0 / 12.0) * (160.0 / 10.0);
 
-    public static final Angle kMaxAngle = Units.Degrees.of(39.0);
+    public static final Angle kMaxAngle = Units.Degrees.of(38);
     public static final Angle kMinAngle = Units.Degrees.of(9.0);
 
     public static final Angle kEpsilonThreshold = Units.Degrees.of(1.0);
@@ -24,10 +24,10 @@ public class HoodConstants {
     public static TalonFXConfiguration getFXConfig() {
         TalonFXConfiguration config = new TalonFXConfiguration();
 
-		config.Slot2.kP = 2400.0;
-		config.Slot2.kD = 75.0;
+		config.Slot2.kP = 1700.0;
+		config.Slot2.kD = 71.0;
 		config.Slot2.kG = 5.75;
-		config.Slot2.kS = 1.0;
+		config.Slot2.kS = 1.625;
 
 		config.Slot2.GravityType = GravityTypeValue.Elevator_Static;
 		config.Slot2.StaticFeedforwardSign = StaticFeedforwardSignValue.UseClosedLoopSign;
@@ -42,7 +42,7 @@ public class HoodConstants {
 		config.Voltage.PeakReverseVoltage = -12.0;
 
 		config.CurrentLimits.SupplyCurrentLimitEnable = true;
-		config.CurrentLimits.SupplyCurrentLimit = 40.0;
+		config.CurrentLimits.SupplyCurrentLimit = 30.0;
 
 		config.Feedback.SensorToMechanismRatio = kGearing;
 

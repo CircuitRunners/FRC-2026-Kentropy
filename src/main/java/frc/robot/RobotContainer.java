@@ -70,7 +70,7 @@ public class RobotContainer {
 
     private Optional<Boolean> autoWinOverride = Optional.empty();
     private boolean disableAutoSpinup = true;
-    private boolean disableStuff = true;
+    private boolean disableStuff = false;
 
     public ShotCalculator getShotCalculator() {
         return shotCalculator;
@@ -113,6 +113,9 @@ public class RobotContainer {
 
         SmartDashboard.putData("Shooter Idle/Toggle",
         new InstantCommand(() -> disableAutoSpinup = !disableAutoSpinup));
+
+        SmartDashboard.putData("Intake Zero To Deploy",
+        new InstantCommand(() -> intakeDeploy.setCurrentPosition(IntakeDeployConstants.kDeployPosition)));
 
         //SmartDashboard.putData("Vision/Set Current Pose To Vision", resetToVisionPose());
 

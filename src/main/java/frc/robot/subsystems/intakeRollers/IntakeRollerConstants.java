@@ -26,7 +26,7 @@ public class IntakeRollerConstants {
     public static final Voltage kIntakeVoltage = Volts.of(9.0);
     public static final Voltage kExhaustVoltage = Volts.of(-8.0);
 
-    public static final Voltage kSlowtakeVoltage = Volts.of(3.0);
+    public static final Voltage kSlowtakeVoltage = Volts.of(0.5);
 
     public static TalonFXConfiguration getFXConfig() {
         TalonFXConfiguration config = new TalonFXConfiguration();

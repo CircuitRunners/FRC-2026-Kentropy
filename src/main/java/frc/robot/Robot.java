@@ -89,7 +89,6 @@ public class Robot extends TimedRobot {
         RobotController.setBrownoutVoltage(Units.Volts.of(RobotConstants.kBrownoutVoltage));
         DataLogManager.start();
         SmartDashboard.putData("Auto Chooser", mAutoModeSelector.getAutoChooser()); 
-        CenterPreload.publishManifest();
     }
 
 
