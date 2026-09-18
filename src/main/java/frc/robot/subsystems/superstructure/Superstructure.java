@@ -229,10 +229,7 @@ public class Superstructure extends SubsystemBase {
     public Command squeeze() {
       return Commands.sequence(
         // Commands.waitUntil(() -> !stuffReady()),
-        Commands.sequence(
-        intakeDeploy.setpointCommandWithWait(IntakeDeploy.STOW, Units.Amps.of(200)),
-        intakeDeploy.setpointCommand(IntakeDeploy.DEPLOY),
-        intakeDeploy.setpointCommandWithWait(IntakeDeploy.STOW)).alongWith(intakeRollers.setpointCommand(IntakeRollers.SLOWTAKE)),
+        intakeDeploy.setpointCommandWithWait(IntakeDeploy.STOW).alongWith(intakeRollers.setpointCommand(IntakeRollers.SLOWTAKE)),
         Commands.waitUntil(() -> false))
         .withName("Squeeze")
         .finallyDo(() -> {
@@ -295,13 +292,13 @@ public class Superstructure extends SubsystemBase {
     public Command stuff() {
       return Commands.repeatingSequence(
           Commands.waitUntil(() -> stuffReady()),
-          Commands.runOnce(() -> feeder.setNeutralBrake(true)),
+          // Commands.runOnce(() -> feeder.setNeutralBrake(true)),
           feeder.followSetpointCommand(() -> Feeder.STUFF)
               .until(() -> stuffDone()),
           feeder.setpointCommand(Feeder.IDLE)
       .finallyDo(() -> {
         feeder.applySetpoint(Feeder.IDLE);
-        feeder.setNeutralBrake(false);
+        // feeder.setNeutralBrake(false);
       })).withName("Stuff");
 }
 

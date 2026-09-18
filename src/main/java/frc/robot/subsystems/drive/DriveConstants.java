@@ -37,8 +37,8 @@ public class DriveConstants {
     public static final Translation2d kTranslation2dZero = new Translation2d(0.0, 0.0);
     public static final Rotation2d kRotation2dZero = new Rotation2d();
 
-	public static final Angle driveYawPassToleranceDeg = Units.Degrees.of(10.0);
-	public static final Angle driveYawLaunchToleranceDeg = Units.Degrees.of(15.0);
+	public static final Angle driveYawPassToleranceDeg = Units.Degrees.of(15.0);
+	public static final Angle driveYawLaunchToleranceDeg = Units.Degrees.of(5.0);
     public static final double kWiggleAmplitudeDeg = 3.0;
     public static final double kWiggleFrequencyHz = 3.0;
     public static final double kWiggleMaxSpeed = 0.5;

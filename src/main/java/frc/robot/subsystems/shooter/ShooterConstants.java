@@ -52,6 +52,7 @@ public class ShooterConstants {
         config.TorqueCurrent.TorqueNeutralDeadband = 0;
 
         config.Feedback.SensorToMechanismRatio = kGearing;
+		config.Feedback.VelocityFilterTimeConstant = 0.005;
 
 		config.MotorOutput.NeutralMode = NeutralModeValue.Coast;
 

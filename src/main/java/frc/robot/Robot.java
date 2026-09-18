@@ -148,9 +148,9 @@ public class Robot extends TimedRobot {
         autoDelayTimerRunning = false;
         mRobotContainer.setDriveDefault();
     // Regenerates the command in Disabled mode so a fresh instance is ready before enable
-    if (mAutoModeSelector.instance != null) {
-        mAutoModeSelector.updateAutoCommand();
-    }
+    // if (mAutoModeSelector.instance != null) {
+    //     mAutoModeSelector.updateAutoCommand();
+    // }
     }
 
     @Override
