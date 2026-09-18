@@ -95,9 +95,16 @@ public class AutoModeSelector {
         }
     );
 }
-
+	public String lastString;
     private void onAutoStringChanged(String updatedSequence) {
 		instance.strModified(updatedSequence);
+		lastString = updatedSequence;
     }
+
+	public void updateAutoCommand(){
+		if (lastString != null){
+			onAutoStringChanged(lastString);
+		}
+	}
 
 }
