@@ -23,7 +23,7 @@ import frc.robot.Robot;
 public class IntakeRollerConstants {
     private static final double kGearing = (28.0 / 18.0);
 
-    public static final Voltage kIntakeVoltage = Volts.of(9.0);
+    public static final Voltage kIntakeVoltage = Volts.of(10.0);
     public static final Voltage kExhaustVoltage = Volts.of(-8.0);
 
     public static final Voltage kSlowtakeVoltage = Volts.of(0.5);
@@ -35,8 +35,8 @@ public class IntakeRollerConstants {
         config.CurrentLimits.StatorCurrentLimit = 100;
 
         config.CurrentLimits.SupplyCurrentLimitEnable = Robot.isReal();
-		config.CurrentLimits.SupplyCurrentLimit = 80.0;
-		config.CurrentLimits.SupplyCurrentLowerLimit = 60.0;
+		config.CurrentLimits.SupplyCurrentLimit = 40.0;
+		config.CurrentLimits.SupplyCurrentLowerLimit = 40.0;
 		config.CurrentLimits.SupplyCurrentLowerTime = 0.3;
 
 		config.Voltage.PeakForwardVoltage = 12.0;

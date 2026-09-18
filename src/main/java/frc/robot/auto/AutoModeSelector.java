@@ -12,7 +12,8 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import edu.wpi.first.wpilibj2.command.Commands;
 import frc.robot.RobotContainer;
-import frc.robot.auto.autos.CenterPreload;
+import frc.robot.auto.autos.AdvancedAutonChooser;
+import frc.robot.auto.autos.Bean;
 import frc.robot.subsystems.drive.Drive;
 import frc.robot.subsystems.superstructure.Superstructure;
 public class AutoModeSelector {
@@ -24,12 +25,17 @@ public class AutoModeSelector {
 
 
 	public AutoModeSelector(Drive drive, Superstructure superstructure, AutoFactory factory) {
+
+		mAutoChooser.addRoutine("Advanced Auton Chooser", () -> new AdvancedAutonChooser(drive, superstructure, factory).getRoutine());
+		mAutoChooser.addRoutine("[LEFT] Bean", () -> new Bean(drive, superstructure, factory, false, false).getRoutine());
+		mAutoChooser.select("Advanced Auton Chooser"); // default option
+		
 		instance = new CenterPreload(drive, superstructure, factory);
 		detectAutonStringChange();
 		mAutoChooser.addRoutine("Advanced Auton Chooser", () -> instance.getRoutine());
 
 		SmartDashboard.putData(mAutoChooser);
-        SmartDashboard.putString("auto string sequence", autoSequence);
+        SmartDashboard.putString("Auton String Sequence", autoSequence);
 	}
 
 	public Command getSelectedCommand() {

@@ -116,8 +116,8 @@ public class ShotCalculator {
             FieldLayout.leftBumpEnd.in(Units.Meters));
 
     static {
-        minDistance = 1.0;
-        maxDistance = 5.3;
+        minDistance = 1.5;
+        maxDistance = 4.9;
         passingMinDistance = 5.4;
         passingMaxDistance = 17.16;
         phaseDelay = 0.10;

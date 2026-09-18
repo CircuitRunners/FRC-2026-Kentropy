@@ -26,7 +26,7 @@ import frc.lib.logging.LogUtil.GcStatsCollector;
 import frc.lib.logging.LoggedTracer;
 import frc.lib.util.Stopwatch;
 import frc.robot.auto.AutoModeSelector;
-import frc.robot.auto.autos.CenterPreload;
+import frc.robot.auto.autos.AdvancedAutonChooser;
 import frc.robot.energy.BatteryLogger;
 
 public class Robot extends TimedRobot {

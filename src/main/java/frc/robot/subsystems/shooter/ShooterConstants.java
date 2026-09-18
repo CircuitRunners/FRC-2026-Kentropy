@@ -25,7 +25,7 @@ public class ShooterConstants {
     public static final double kGearing = 30.0 / 20.0;
     public static Transform2d robotToShooter = new Transform2d(Units.Inches.of(8.029), Units.Inches.of(0), Rotation2d.kZero);
 
-	public static final AngularVelocity kIdleSpinup = Units.RPM.of(1500);
+	public static final AngularVelocity kIdleSpinup = Units.RPM.of(1400);
 
     public static final AngularVelocity kEpsilonThreshold = Units.RPM.of(25.0);
 	public static final Time VELOCITY_THRESHOLD_DEBOUNCE_TIME = Units.Seconds.of(0.0);
@@ -33,22 +33,22 @@ public class ShooterConstants {
     public static TalonFXConfiguration getFXConfig() {
         TalonFXConfiguration config = new TalonFXConfiguration();
         config.Slot1.kP = 15.0; //15.0;
-		config.Slot1.kI = 0.0;
-        config.Slot1.kD = 0.0;
         config.Slot1.kS = 3.95; //4.8;
         config.Slot1.kV = 0.1; //0.095;
-        config.Slot1.kA = 0.0;
 
-        config.CurrentLimits.StatorCurrentLimitEnable = true; //Robot.isReal();
+		config.Slot2.kP = 0.35;
+		config.Slot2.kV = 0.124;
+
+        config.CurrentLimits.StatorCurrentLimitEnable = false; //Robot.isReal();
         config.CurrentLimits.StatorCurrentLimit = 120.0;
 
 		config.CurrentLimits.SupplyCurrentLimitEnable = true; //Robot.isReal();	
-		config.CurrentLimits.SupplyCurrentLimit = 80.0;
+		config.CurrentLimits.SupplyCurrentLimit = 70.0;
 		config.CurrentLimits.SupplyCurrentLowerLimit = 60.0;
 		config.CurrentLimits.SupplyCurrentLowerTime = 0.3;
 
         config.TorqueCurrent.PeakForwardTorqueCurrent = 800;
-        config.TorqueCurrent.PeakReverseTorqueCurrent = -800;
+        config.TorqueCurrent.PeakReverseTorqueCurrent = -20;
         config.TorqueCurrent.TorqueNeutralDeadband = 0;
 
         config.Feedback.SensorToMechanismRatio = kGearing;

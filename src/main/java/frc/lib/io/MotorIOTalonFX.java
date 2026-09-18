@@ -11,6 +11,7 @@ import com.ctre.phoenix6.controls.DynamicMotionMagicVoltage;
 import com.ctre.phoenix6.controls.MotionMagicTorqueCurrentFOC;
 import com.ctre.phoenix6.controls.NeutralOut;
 import com.ctre.phoenix6.controls.VelocityTorqueCurrentFOC;
+import com.ctre.phoenix6.controls.VelocityVoltage;
 import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.MotorAlignmentValue;
@@ -153,6 +154,11 @@ public class MotorIOTalonFX extends MotorIO {
 	@Override
 	protected void setVelocitySetpoint(AngularVelocity mechanismVelocity) {
 		setControl(requestGetter.getVelocityRequest(mechanismVelocity));
+	}
+
+	@Override
+	protected void setVelocityVoltageSetpoint(AngularVelocity mechanismVelocity) {
+		setControl(requestGetter.getVelocityVoltageRequest(mechanismVelocity));
 	}
 
 	@Override
@@ -320,6 +326,10 @@ public class MotorIOTalonFX extends MotorIO {
 
 		public ControlRequest getPositionRequest(Angle mechanismPosition) {
 			return new MotionMagicTorqueCurrentFOC(mechanismPosition).withSlot(2);
+		}
+
+		public ControlRequest getVelocityVoltageRequest(AngularVelocity mechanismVelocity) {
+			return new VelocityVoltage(mechanismVelocity).withSlot(2).withEnableFOC(true);
 		}
 	}
 }

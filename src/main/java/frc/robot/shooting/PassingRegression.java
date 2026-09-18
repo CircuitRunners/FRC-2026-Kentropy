@@ -17,10 +17,10 @@ public class PassingRegression {
 
                         // @x --> distance from target (in meters)
                         // @y --> shooter velocity (in rpm)
-                        { 5.46, 2050.0 },
-                        { 6.62, 2300.0 },
-                        { 7.8,  2450.0 },
-                        { 17.16,4800.0 }
+                        { 5.46, 1575.0 },
+                        { 6.62, 1750.0 },
+                        { 7.8,  1950.0 },
+                        { 17.16,3300.0 }
         };
 
         public static double[][] kPassingTimeOfFlightMap = {
