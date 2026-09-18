@@ -42,7 +42,7 @@ public class HoodConstants {
 		config.Voltage.PeakReverseVoltage = -12.0;
 
 		config.CurrentLimits.SupplyCurrentLimitEnable = true;
-		config.CurrentLimits.SupplyCurrentLimit = 30.0;
+		config.CurrentLimits.SupplyCurrentLimit = 20.0;
 
 		config.Feedback.SensorToMechanismRatio = kGearing;
 

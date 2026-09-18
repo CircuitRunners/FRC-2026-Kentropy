@@ -230,7 +230,7 @@ public class Superstructure extends SubsystemBase {
       return Commands.sequence(
         // Commands.waitUntil(() -> !stuffReady()),
         Commands.sequence(
-        intakeDeploy.setpointCommandWithWait(IntakeDeploy.STOW, Units.Amps.of(120)),
+        intakeDeploy.setpointCommandWithWait(IntakeDeploy.STOW, Units.Amps.of(200)),
         intakeDeploy.setpointCommand(IntakeDeploy.DEPLOY),
         intakeDeploy.setpointCommandWithWait(IntakeDeploy.STOW)).alongWith(intakeRollers.setpointCommand(IntakeRollers.SLOWTAKE)),
         Commands.waitUntil(() -> false))
@@ -257,7 +257,7 @@ public class Superstructure extends SubsystemBase {
 
     public Command turnToHubAuto() {
       return Commands.defer(() ->
-      new PIDToPoseCommand(drive, this, new Pose2d(drive.getPose().getTranslation(), ShotCalculator.getInstance(drive).getParameters().heading()), Units.Inches.of(6.0), Units.Degrees.of(5)), Set.of(drive));
+      new PIDToPoseCommand(drive, this, new Pose2d(drive.getPose().getTranslation(), ShotCalculator.getStationaryAimedPose(drive.getPose().getTranslation()).getRotation()), Units.Inches.of(6.0), Units.Degrees.of(5)), Set.of(drive));
     }
 
     public DoubleSupplier getShootingTimeoutSeconds() {
@@ -299,10 +299,10 @@ public class Superstructure extends SubsystemBase {
           feeder.followSetpointCommand(() -> Feeder.STUFF)
               .until(() -> stuffDone()),
           feeder.setpointCommand(Feeder.IDLE)
-      ).finallyDo(() -> {
+      .finallyDo(() -> {
         feeder.applySetpoint(Feeder.IDLE);
         feeder.setNeutralBrake(false);
-      }).withName("Stuff");
+      })).withName("Stuff");
 }
 
     public boolean shouldHeadingLock() {
@@ -332,7 +332,8 @@ public class Superstructure extends SubsystemBase {
     public boolean stuffReady() {
 		  return SuperstructureConstants.CANRanges.Hopper.CAN.getDebounced() 
       && !(state == State.SHOOTING)
-      && !(state == State.SHOOTINTAKE);
+      && !(state == State.SHOOTINTAKE)
+      && !stuffDone();
 	  }
 
 	  public boolean stuffDone() {
@@ -360,19 +361,19 @@ public class Superstructure extends SubsystemBase {
     public static String stateToString(State state) {
       switch (state) {
         case STOW:
-          return "Stow";
+          return "STOW";
         case SHOOTING:
-          return "Shooting";
+          return "SHOOTING";
         case INTAKING:
-          return "Intaking";
+          return "INTAKING";
         case EXHAUST:
-          return "Exhaust";
+          return "EXHAUST";
         case DEPLOYED:
-          return "Deployed";
+          return "DEPLOYED";
         case SHOOTINTAKE:
-          return "ShootIntake";
+          return "SHOOTINTAKE";
         default:
-          return "Unknown";
+          return "UNKNOWN";
       }
     }
 }

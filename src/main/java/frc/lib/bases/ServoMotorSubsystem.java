@@ -185,7 +185,7 @@ public class ServoMotorSubsystem<IO extends MotorIO> extends MotorSubsystem<IO> 
 	public Command setpointCommandWithWait(Setpoint setpoint, Current statorCurrentThreshold) {
 		return Commands.waitUntil(() ->
 						nearPosition(BaseUnits.AngleUnit.of(setpoint.baseUnits))
-								|| new Trigger(() -> getStatorCurrent().gte(statorCurrentThreshold)).debounce(0.25).getAsBoolean())
+								|| new Trigger(() -> getStatorCurrent().gte(statorCurrentThreshold)).debounce(0.5).getAsBoolean())
 				.deadlineFor(setpointCommand(setpoint));
 	}
 

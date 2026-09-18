@@ -93,6 +93,13 @@ public abstract class MotorIO implements Sendable {
 	protected abstract void setVelocitySetpoint(AngularVelocity mechanismVelocity);
 
 	/**
+	 * Sets the motor to go to a given velocity. Should not be called directly, only applied through Setpoints.
+	 *
+	 * @param mechanismVelocity Mechanism velocity to go to.
+	 */
+	protected abstract void setVelocityVoltageSetpoint(AngularVelocity mechanismVelocity);
+
+	/**
 	 * Sets the motor to run at a percentage of it's max voltage. Should not be called directly, only applied through Setpoints.
 	 *
 	 * @param percent Percentage of max voltage to run at.
@@ -477,6 +484,14 @@ public abstract class MotorIO implements Sendable {
 		public static Setpoint withVelocitySetpoint(AngularVelocity velocitySetpoint) {
 			UnaryOperator<MotorIO> applier = (MotorIO io) -> {
 				io.setVelocitySetpoint(velocitySetpoint);
+				return io;
+			};
+			return new Setpoint(applier, Mode.VELOCITY, velocitySetpoint.baseUnitMagnitude());
+		}
+
+		public static Setpoint withVelocityVoltageSetpoint(AngularVelocity velocitySetpoint) {
+			UnaryOperator<MotorIO> applier = (MotorIO io) -> {
+				io.setVelocityVoltageSetpoint(velocitySetpoint);
 				return io;
 			};
 			return new Setpoint(applier, Mode.VELOCITY, velocitySetpoint.baseUnitMagnitude());

@@ -69,7 +69,7 @@ public class RobotContainer {
     private final ShotCalculator shotCalculator = ShotCalculator.getInstance(drive);
 
     private Optional<Boolean> autoWinOverride = Optional.empty();
-    private boolean disableAutoSpinup = true;
+    private boolean disableAutoSpinup = false;
     private boolean disableStuff = false;
 
     public ShotCalculator getShotCalculator() {
@@ -121,9 +121,9 @@ public class RobotContainer {
 
         HubShiftUtil.setAllianceWinOverride(() -> autoWinOverride);
 
-        autoShootAllFuelTime.setDefaultOption("5.0s", 5.0);
-        autoShootAllFuelTime.addOption("4.0s", 4.0);
-        autoShootAllFuelTime.addOption("3.0s", 3.0);
+        autoShootAllFuelTime.setDefaultOption("3.0s", 3.0);
+        autoShootAllFuelTime.addOption("2.5s", 2.5);
+        autoShootAllFuelTime.addOption("2.0s", 2.0);
         SmartDashboard.putData("Auto Shoot All Fuel Time", autoShootAllFuelTime);
 
         shooter.setDefaultCommand(

@@ -5,7 +5,8 @@ import choreo.auto.AutoFactory;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import frc.robot.RobotContainer;
-import frc.robot.auto.autos.CenterPreload;
+import frc.robot.auto.autos.AdvancedAutonChooser;
+import frc.robot.auto.autos.Bean;
 import frc.robot.subsystems.drive.Drive;
 import frc.robot.subsystems.superstructure.Superstructure;
 public class AutoModeSelector {
@@ -15,10 +16,13 @@ public class AutoModeSelector {
 
 	public AutoModeSelector(Drive drive, Superstructure superstructure, AutoFactory factory) {
 
-		mAutoChooser.addRoutine("[CENTER] Center Preload", () -> new CenterPreload(drive, superstructure, factory).getRoutine());
+		mAutoChooser.addRoutine("Advanced Auton Chooser", () -> new AdvancedAutonChooser(drive, superstructure, factory).getRoutine());
+		mAutoChooser.addRoutine("[LEFT] Bean", () -> new Bean(drive, superstructure, factory, false, false).getRoutine());
+		mAutoChooser.select("Advanced Auton Chooser"); // default option
+		
 
 		SmartDashboard.putData(mAutoChooser);
-        SmartDashboard.putString("auto string sequence", autoSequence);
+        SmartDashboard.putString("Auton String Sequence", autoSequence);
 	}
 
 	public Command getSelectedCommand() {
