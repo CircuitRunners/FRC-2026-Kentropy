@@ -1,4 +1,4 @@
-package frc.robot.auto.autos;
+package frc.robot.auto.autos.twoCycle;
 
 import choreo.auto.AutoFactory;
 import choreo.auto.AutoTrajectory;
@@ -12,40 +12,34 @@ import frc.robot.auto.AutoModeBase;
 import frc.robot.subsystems.drive.Drive;
 import frc.robot.subsystems.superstructure.Superstructure;
 
-public class Bean extends AutoModeBase {
+public class neutralSilly extends AutoModeBase {
 
-    public Bean(Drive drive, Superstructure superstructure, AutoFactory factory, boolean mirrorY, boolean following) {
-        super(drive, superstructure, factory, "Bean");
+    public neutralSilly(Drive drive, Superstructure superstructure, AutoFactory factory, boolean mirrorY, boolean following) {
+        super(drive, superstructure, factory, "neutralSilly");
 
-        AutoTrajectory startNetural = trajectory("startNeutral", mirrorY);
-
+        AutoTrajectory startNeutral = trajectory("startNeutral", mirrorY);
         AutoTrajectory neutralShoot = trajectory("neutralShoot", mirrorY);
         AutoTrajectory shootSilly = trajectory("shootSilly", mirrorY);
-        AutoTrajectory shootNeutral = trajectory("shootNeutral", mirrorY);
 
-        Pose2d startPose = startNetural.getInitialPose().get();
-
+        Pose2d startPose = startNeutral.getInitialPose().get();
         prepRoutine(
                 AutoHelpers.resetPoseIfWithoutEstimate(startPose, drive),
                 Commands.deadline(
-                        startNetural.cmd().alongWith(Commands.runOnce(() ->superstructure.brakeIntakeRollers(true))),
+                        startNeutral.cmd().alongWith(Commands.runOnce(() ->superstructure.brakeIntakeRollers(true))),
                         Commands.sequence(
                                 superstructure.deployIntake(),
                                 Commands.runOnce(() -> superstructure.brakeIntakeRollers(false)),
                                 superstructure.runIntakeIfDeployed())),
-                        Commands.deadline(
-                                neutralShoot.cmd(),
-                                superstructure.runIntakeIfDeployed()),     
-                        superstructure.autoShootCommand(),
                 Commands.deadline(
-                        shootSilly.cmd(),
-                        superstructure.runIntakeIfDeployed()),
-                        superstructure.autoShootCommand(),
+                        cmdWithAccuracy(neutralShoot),
+                        superstructure.runIntakeIfDeployed()),     
+                superstructure.autoShootCommand(),
                 Commands.deadline(
-                        shootNeutral.cmd(),
+                        cmdWithAccuracy(shootSilly),
                         Commands.sequence(
                                 superstructure.deployIntake(),
-                                superstructure.runIntakeIfDeployed()))
+                                superstructure.runIntakeIfDeployed())),
+                superstructure.autoShootCommand()
         );
                 
     }

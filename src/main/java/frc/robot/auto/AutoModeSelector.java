@@ -12,9 +12,11 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import edu.wpi.first.wpilibj2.command.Commands;
 import frc.robot.RobotContainer;
-import frc.robot.auto.autos.AdvancedAutonChooser;
-import frc.robot.auto.autos.Bean;
-import frc.robot.auto.autos.CenterPreload;
+import frc.robot.auto.autos.advancedChooser.AdvancedAutonChooser;
+import frc.robot.auto.autos.advancedChooser.CenterPreload;
+import frc.robot.auto.autos.threeCycle.*;
+import frc.robot.auto.autos.twoCycle.*;
+import frc.robot.auto.autos.center.*;
 import frc.robot.subsystems.drive.Drive;
 import frc.robot.subsystems.superstructure.Superstructure;
 public class AutoModeSelector {
@@ -28,7 +30,32 @@ public class AutoModeSelector {
 	public AutoModeSelector(Drive drive, Superstructure superstructure, AutoFactory factory) {
 
 		mAutoChooser.addRoutine("Advanced Auton Chooser", () -> new AdvancedAutonChooser(drive, superstructure, factory).getRoutine());
-		mAutoChooser.addRoutine("[LEFT] Bean", () -> new Bean(drive, superstructure, factory, false, false).getRoutine());
+
+		//2.5 cycle
+		mAutoChooser.addRoutine("[LEFT] Neutral, Silly, 2.5", () -> new neutralSillyHalf(drive, superstructure, factory, false, false).getRoutine());
+		mAutoChooser.addRoutine("[RIGHT] Neutral, Silly, 2.5", () -> new neutralSillyHalf(drive, superstructure, factory, true, false).getRoutine());
+		mAutoChooser.addRoutine("[LEFT] Greedy, Silly, 2.5", () -> new greedySillyHalf(drive, superstructure, factory, false, false).getRoutine());
+		mAutoChooser.addRoutine("[RIGHT] Greedy, Silly, 2.5", () -> new greedySillyHalf(drive, superstructure, factory, true, false).getRoutine());
+		mAutoChooser.addRoutine("[LEFT] Close, Silly, 2.5", () -> new closeSillyHalf(drive, superstructure, factory, false, false).getRoutine());
+		mAutoChooser.addRoutine("[RIGHT] Close, Silly, 2.5", () -> new closeSillyHalf(drive, superstructure, factory, true, false).getRoutine());
+		mAutoChooser.addRoutine("[LEFT] Double Silly, 2.5", () -> new doubleSillyHalf(drive, superstructure, factory, false, false).getRoutine());
+		mAutoChooser.addRoutine("[RIGHT] Double Silly, 2.5", () -> new doubleSillyHalf(drive, superstructure, factory, true, false).getRoutine());
+
+		//2 cycle
+		mAutoChooser.addRoutine("[LEFT] Neutral, Silly", () -> new neutralSilly(drive, superstructure, factory, false, true).getRoutine());
+		mAutoChooser.addRoutine("[RIGHT] Neutral, Silly", () -> new neutralSilly(drive, superstructure, factory, true, true).getRoutine());
+		mAutoChooser.addRoutine("[LEFT] Greedy, Silly", () -> new greedySilly(drive, superstructure, factory, false, true).getRoutine());
+		mAutoChooser.addRoutine("[RIGHT] Greedy, Silly", () -> new greedySilly(drive, superstructure, factory, true, true).getRoutine());
+		mAutoChooser.addRoutine("[LEFT] Close, Silly", () -> new closeSilly(drive, superstructure, factory, false, true).getRoutine());
+		mAutoChooser.addRoutine("[RIGHT] Close, Silly", () -> new closeSilly(drive, superstructure, factory, true, true).getRoutine());
+		mAutoChooser.addRoutine("[LEFT] Double Silly", () -> new doubleSilly(drive, superstructure, factory, false, true).getRoutine());
+		mAutoChooser.addRoutine("[RIGHT] Double Silly", () -> new doubleSilly(drive, superstructure, factory, true, true).getRoutine());
+
+		//Center
+		mAutoChooser.addRoutine("Center Preload", () -> new centerPreload(drive, superstructure, factory).getRoutine());
+		mAutoChooser.addRoutine("[LEFT] Center Preload, Silly", () -> new centerPreloadSilly(drive, superstructure, factory).getRoutine());
+		mAutoChooser.addRoutine("[LEFT] Center Preload, Silly, 2.5", () -> new centerPreloadSillyHalf(drive, superstructure, factory).getRoutine());
+
 		mAutoChooser.select("Advanced Auton Chooser"); // default option
 		
 		instance = new CenterPreload(drive, superstructure, factory);

@@ -24,6 +24,8 @@ import edu.wpi.first.math.numbers.N3;
 import edu.wpi.first.wpilibj.Alert;
 import edu.wpi.first.wpilibj.Alert.AlertType;
 import edu.wpi.first.wpilibj.Timer;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.subsystems.vision.VisionIO.PoseObservation;
 import frc.lib.logging.LoggedTracer;
@@ -75,11 +77,14 @@ public class Vision extends SubsystemBase {
           new Alert(
               "Vision camera " + Integer.toString(i) + " is disconnected.", AlertType.kWarning);
     }
+
+    SmartDashboard.putData("ThriftyCam Ignore/Toggle", new InstantCommand(() -> ignoreThrifty = !ignoreThrifty));
   }
 
   @Override
   public void periodic() {
     LoggedTracer.record("Vision Loop Time");
+    SmartDashboard.putBoolean("ThriftyCam Ignore/State", ignoreThrifty);
 
     for (int i = 0; i < io.length; i++) {
       io[i].updateInputs(inputs[i]);
@@ -117,7 +122,7 @@ public class Vision extends SubsystemBase {
         lastTargetSeenTime = observation.timestamp();
 
         // Check whether to reject pose
-        boolean rejectPose = shouldRejectPoseObservation(observation);
+        boolean rejectPose = shouldRejectPoseObservation(observation) || (cameraIndex == 0 && ignoreThrifty);
 
         // Add pose to log
         robotPoses.add(observation.pose());
