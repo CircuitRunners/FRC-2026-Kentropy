@@ -277,7 +277,7 @@ public class Superstructure extends SubsystemBase {
           drive.stopDrivetrain(),
           turnToHubAuto().withTimeout(1.0),
           timeoutShootWhenReady()
-        ), Set.of(drive, shooter)
+        ), Set.of(drive)
       );
     }
 
