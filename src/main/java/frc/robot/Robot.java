@@ -52,6 +52,8 @@ public class Robot extends TimedRobot {
         DriverStation.silenceJoystickConnectionWarning(true);
         SignalLogger.enableAutoLogging(false);
         SignalLogger.stop();
+        batteryLogger.setBatteryVoltage(batteryInputs.batteryVoltage);
+        batteryLogger.setRioCurrent(batteryInputs.rioCurrent);
     }
 
     @Override
@@ -75,6 +77,8 @@ public class Robot extends TimedRobot {
 			SmartDashboard.putString("Error/Last Loop Error/Last Error Message", e.getMessage());
 			SmartDashboard.putNumber("Error/Last Loop Error/Last Error Timestamp", Timer.getFPGATimestamp());
 		}
+
+        batteryLogger.periodic();
 
         // Update RobotContainer dashboard outputs
         mRobotContainer.updateDashboardOutputs();
