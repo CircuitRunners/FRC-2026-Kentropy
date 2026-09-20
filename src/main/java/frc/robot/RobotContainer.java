@@ -93,6 +93,15 @@ public class RobotContainer {
     public RobotContainer() {
         controlBoard.configureBindings(drive, superstructure);
         configureBindings();
+        // RobotConstants.mAutoFactory = new AutoFactory(
+		// 		drive::getPose,
+		// 		drive.getDrivetrain()::resetPose,
+		// 		drive::followChoreoTrajectory,
+		// 		true,
+		// 		drive);
+
+        // Manual override for alliance: true for red, false for blue
+        //When not using manual override leave as true
         RobotConstants.mAutoFactory = new AutoFactory(
 				drive::getPose,
 				drive.getDrivetrain()::resetPose,
