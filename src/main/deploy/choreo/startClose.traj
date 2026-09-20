@@ -4,7 +4,7 @@
  "snapshot":{
   "waypoints":[
     {"x":4.424535751342773, "y":7.608081340789795, "heading":1.5707963267948966, "intervals":17, "split":false, "fixTranslation":true, "fixHeading":true, "overrideIntervals":false},
-    {"x":6.118950080871582, "y":7.463620320796967, "heading":-0.733557812090314, "intervals":17, "split":false, "fixTranslation":true, "fixHeading":false, "overrideIntervals":false},
+    {"x":6.118950080871582, "y":7.463620320796967, "heading":-0.7615597742044521, "intervals":17, "split":false, "fixTranslation":true, "fixHeading":false, "overrideIntervals":false},
     {"x":7.777134323120117, "y":6.7317515316009535, "heading":1.5707963267948966, "intervals":24, "split":false, "fixTranslation":true, "fixHeading":true, "overrideIntervals":false},
     {"x":7.777134323120117, "y":4.7845, "heading":1.5707963267948966, "intervals":48, "split":false, "fixTranslation":true, "fixHeading":true, "overrideIntervals":false}],
   "constraints":[
@@ -19,7 +19,7 @@
  "params":{
   "waypoints":[
     {"x":{"exp":"4.424535751342773 m", "val":4.424535751342773}, "y":{"exp":"7.608081340789795 m", "val":7.608081340789795}, "heading":{"exp":"leftStart.heading", "val":1.5707963267948966}, "intervals":17, "split":false, "fixTranslation":true, "fixHeading":true, "overrideIntervals":false},
-    {"x":{"exp":"leftIntermediate.x", "val":6.118950080871582}, "y":{"exp":"leftIntermediate.y", "val":7.463620320796967}, "heading":{"exp":"leftIntermediate.heading", "val":-0.733557812090314}, "intervals":17, "split":false, "fixTranslation":true, "fixHeading":false, "overrideIntervals":false},
+    {"x":{"exp":"leftIntermediate.x", "val":6.118950080871582}, "y":{"exp":"leftIntermediate.y", "val":7.463620320796967}, "heading":{"exp":"leftIntermediate.heading", "val":-0.7615597742044521}, "intervals":17, "split":false, "fixTranslation":true, "fixHeading":false, "overrideIntervals":false},
     {"x":{"exp":"intakeBeginLeft.x + closeOffset", "val":7.777134323120117}, "y":{"exp":"intakeBeginLeft.y", "val":6.7317515316009535}, "heading":{"exp":"intakeBeginLeft.heading", "val":1.5707963267948966}, "intervals":24, "split":false, "fixTranslation":true, "fixHeading":true, "overrideIntervals":false},
     {"x":{"exp":"intakeEndLeft.x + closeOffset", "val":7.777134323120117}, "y":{"exp":"intakeEndLeft.y", "val":4.7845}, "heading":{"exp":"intakeEndLeft.heading", "val":1.5707963267948966}, "intervals":48, "split":false, "fixTranslation":true, "fixHeading":true, "overrideIntervals":false}],
   "constraints":[

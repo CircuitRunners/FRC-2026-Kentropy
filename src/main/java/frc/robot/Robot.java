@@ -50,8 +50,8 @@ public class Robot extends TimedRobot {
         mAutoModeSelector = new AutoModeSelector(mRobotContainer.drive, mRobotContainer.superstructure, RobotConstants.mAutoFactory);
         
         DriverStation.silenceJoystickConnectionWarning(true);
-        SignalLogger.enableAutoLogging(false);
-        SignalLogger.stop();
+        SignalLogger.enableAutoLogging(true); //false
+        //SignalLogger.stop();
         batteryLogger.setBatteryVoltage(batteryInputs.batteryVoltage);
         batteryLogger.setRioCurrent(batteryInputs.rioCurrent);
     }

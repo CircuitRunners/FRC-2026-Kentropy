@@ -106,7 +106,7 @@ public class RobotContainer {
 				drive::getPose,
 				drive.getDrivetrain()::resetPose,
 				drive::followChoreoTrajectory,
-				true,
+				false,
 				drive);
 
         CommandScheduler.getInstance().schedule(RobotConstants.mAutoFactory.warmupCmd());
