@@ -40,11 +40,10 @@ public class ShooterConstants {
 		config.Slot2.kV = 0.124;
 
         config.CurrentLimits.StatorCurrentLimitEnable = false; //Robot.isReal();
-        config.CurrentLimits.StatorCurrentLimit = 120.0; //60 (last resort)
+        config.CurrentLimits.StatorCurrentLimit = 120.0;
 
 		config.CurrentLimits.SupplyCurrentLimitEnable = true; //Robot.isReal();	
-		// 35 (last resort)
-		config.CurrentLimits.SupplyCurrentLimit = 70.0; 
+		config.CurrentLimits.SupplyCurrentLimit = 70.0;
 		config.CurrentLimits.SupplyCurrentLowerLimit = 60.0;
 		config.CurrentLimits.SupplyCurrentLowerTime = 0.3;
 
