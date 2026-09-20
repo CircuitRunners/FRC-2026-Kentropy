@@ -84,6 +84,14 @@ public class ControlBoard {
 
         driver.leftBumper().onTrue(s.stowIntake());
 
+		driver.leftStick().onTrue(Commands.runOnce(() -> superstructure.changeIncrement(-12.5)));
+
+		driver.rightStick().onTrue(Commands.runOnce(() -> superstructure.changeIncrement(12.5)));
+
+		// driver.leftStick().onTrue(Commands.runOnce(() -> s.shooterIncrement = s.shooterIncrement.minus(Units.RPM.of(120.5))));
+
+		// driver.rightStick().onTrue(Commands.runOnce(() -> s.shooterIncrement = s.shooterIncrement.plus(Units.RPM.of(120.5))));
+
         driver.x()
 		.and(() -> s.ignoreHubState || hubActiveOrPassing.getAsBoolean())
 		.and(driver.leftTrigger(0.1).negate())

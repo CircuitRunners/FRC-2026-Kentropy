@@ -12,6 +12,7 @@ import com.ctre.phoenix6.swerve.SwerveModule.DriveRequestType;
 import com.ctre.phoenix6.swerve.SwerveRequest;
 
 import choreo.auto.AutoFactory;
+import edu.wpi.first.units.Units;
 import edu.wpi.first.wpilibj.DataLogManager;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.RobotBase;
@@ -68,6 +69,9 @@ public class RobotContainer {
     private final ControlBoard controlBoard = ControlBoard.getInstance(drive, shooter, hood, intakeDeploy, intakeRollers, feeder, superstructure);
     private final ShotCalculator shotCalculator = ShotCalculator.getInstance(drive);
 
+    public static double totalIncrement = 0.0;
+    
+
     private Optional<Boolean> autoWinOverride = Optional.empty();
     private boolean disableAutoSpinup = false;
     private boolean disableStuff = false;
@@ -101,6 +105,8 @@ public class RobotContainer {
 
         SmartDashboard.putData("Auto Overrides/Force Win",
             new InstantCommand(() -> autoWinOverride = Optional.of(true)));
+
+        SmartDashboard.putNumber("Total Increment", totalIncrement);
 
         SmartDashboard.putData("Auto Overrides/Force Loss",
             new InstantCommand(() -> autoWinOverride = Optional.of(false)));
@@ -199,6 +205,8 @@ public class RobotContainer {
         SmartDashboard.putBoolean("Auto Overrides/Override Active", autoWinOverride.isPresent());
 
         SmartDashboard.putBoolean("Hub State/Current Ignore State", superstructure.ignoreHubState);
+
+        SmartDashboard.putNumber("Total Increment", totalIncrement);
 
         SmartDashboard.putBoolean("Shooter Idle/State", disableAutoSpinup);
 

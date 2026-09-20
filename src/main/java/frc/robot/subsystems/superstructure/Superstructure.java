@@ -373,4 +373,9 @@ public class Superstructure extends SubsystemBase {
           return "UNKNOWN";
       }
     }
+
+
+    public void changeIncrement(double delta){
+      RobotContainer.totalIncrement += delta;
+      shooterIncrement = shooterIncrement.plus(Units.RPM.of(delta));    }
 }

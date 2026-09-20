@@ -37,12 +37,12 @@ public class FeederConstants {
 
 
         config.CurrentLimits.StatorCurrentLimitEnable = false;//Robot.isReal();
-        config.CurrentLimits.StatorCurrentLimit = 150;
+        config.CurrentLimits.StatorCurrentLimit = 120; // old 150
 
         config.CurrentLimits.SupplyCurrentLimitEnable = true;
 		config.CurrentLimits.SupplyCurrentLimit = 80.0;
-		config.CurrentLimits.SupplyCurrentLowerLimit = 60.0;
-		config.CurrentLimits.SupplyCurrentLowerTime = 0.3;
+		config.CurrentLimits.SupplyCurrentLowerLimit = 40.0; // old 60
+		config.CurrentLimits.SupplyCurrentLowerTime = 0.5; // old 0.3
 
 		config.Voltage.PeakForwardVoltage = 12.0;
 		config.Voltage.PeakReverseVoltage = -12.0;
