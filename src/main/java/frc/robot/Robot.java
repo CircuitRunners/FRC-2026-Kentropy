@@ -27,9 +27,10 @@ import frc.lib.util.Stopwatch;
 import frc.robot.auto.AutoModeSelector;
 import frc.robot.energy.BatteryLogger;
 
-import org.littletonrobotics.junction.AutoLog;
+import org.littletonrobotics.junction.LogTable;
 import org.littletonrobotics.junction.LoggedRobot;
 import org.littletonrobotics.junction.Logger;
+import org.littletonrobotics.junction.inputs.LoggableInputs;
 
 public class Robot extends LoggedRobot {
     private final RobotContainer mRobotContainer;
@@ -39,7 +40,7 @@ public class Robot extends LoggedRobot {
     private boolean autoDelayTimerPublished = false;
 
     public static final BatteryLogger batteryLogger = new BatteryLogger();
-    private final BatteryIOInputsAutoLogged batteryInputs = new BatteryIOInputsAutoLogged();
+    private final BatteryIOInputs batteryInputs = new BatteryIOInputs();
     private final GcStatsCollector m_gcStatsCollector = new GcStatsCollector();
 // private AutoModeSelector mAutoModeSelector;
     private AutoModeSelector mAutoModeSelector;
@@ -209,9 +210,20 @@ public class Robot extends LoggedRobot {
     return false;
     }
 
-    @AutoLog
-    public static class BatteryIOInputs {
+    public static class BatteryIOInputs implements LoggableInputs {
         public double batteryVoltage = 12.6;
         public double rioCurrent = 0.0;
+
+        @Override
+        public void toLog(LogTable table) {
+            table.put("BatteryVoltage", batteryVoltage);
+            table.put("RioCurrent", rioCurrent);
+        }
+
+        @Override
+        public void fromLog(LogTable table) {
+            batteryVoltage = table.get("BatteryVoltage", batteryVoltage);
+            rioCurrent = table.get("RioCurrent", rioCurrent);
+        }
     }
 }

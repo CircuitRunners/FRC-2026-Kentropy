@@ -10,7 +10,7 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.lib.io.MotorIO;
-import frc.lib.io.MotorIOLoggedInputsAutoLogged;
+import frc.lib.io.MotorIO.MotorIOLoggedInputs;
 import frc.lib.io.MotorIO.Setpoint;
 import frc.robot.Robot;
 import frc.robot.RobotConstants;
@@ -24,7 +24,7 @@ import java.util.function.Supplier;
 public class MotorSubsystem<IO extends MotorIO> extends SubsystemBase {
 	protected final IO io;
 	protected final String name;
-	private final MotorIOLoggedInputsAutoLogged loggedInputs = new MotorIOLoggedInputsAutoLogged();
+	private final MotorIOLoggedInputs loggedInputs = new MotorIOLoggedInputs();
 
 	/**
 	 * Creates a MotorSubsystem with a MotorIO and name for telemetry.

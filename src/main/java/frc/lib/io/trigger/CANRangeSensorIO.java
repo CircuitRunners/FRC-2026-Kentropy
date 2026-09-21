@@ -11,8 +11,9 @@ import edu.wpi.first.units.measure.Distance;
 import edu.wpi.first.units.measure.Time;
 import edu.wpi.first.util.sendable.SendableBuilder;
 import frc.lib.logging.LogUtil;
-import org.littletonrobotics.junction.AutoLog;
+import org.littletonrobotics.junction.LogTable;
 import org.littletonrobotics.junction.Logger;
+import org.littletonrobotics.junction.inputs.LoggableInputs;
 
 public class CANRangeSensorIO extends SensorIO {
 
@@ -20,7 +21,7 @@ public class CANRangeSensorIO extends SensorIO {
 	protected final CANRangeTriggerIOConfig config;
 
 	private final CANRangeTriggerIOInputs inputs = new CANRangeTriggerIOInputs();
-	private final CANRangeLoggedInputsAutoLogged loggedInputs = new CANRangeLoggedInputsAutoLogged();
+	private final CANRangeLoggedInputs loggedInputs = new CANRangeLoggedInputs();
 
 	public CANRangeSensorIO(CANRangeTriggerIOConfig config, Time debounceTime) {
 		super(debounceTime, config.name);
@@ -77,9 +78,20 @@ public class CANRangeSensorIO extends SensorIO {
 	}
 
 	/** Hardware sample used for replay. Threshold checks stay in user code. */
-	@AutoLog
-	public static class CANRangeLoggedInputs {
+	public static class CANRangeLoggedInputs implements LoggableInputs {
 		public double signalStrength = 0.0;
 		public double distanceMeters = 0.0;
+
+		@Override
+		public void toLog(LogTable table) {
+			table.put("SignalStrength", signalStrength);
+			table.put("DistanceMeters", distanceMeters);
+		}
+
+		@Override
+		public void fromLog(LogTable table) {
+			signalStrength = table.get("SignalStrength", signalStrength);
+			distanceMeters = table.get("DistanceMeters", distanceMeters);
+		}
 	}
 }

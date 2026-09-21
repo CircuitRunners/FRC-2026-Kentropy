@@ -42,7 +42,7 @@ public class Vision extends SubsystemBase {
       new Alert("No April tag seen for longer than 20 seconds.", AlertType.kWarning);
 
   private double lastTargetSeenTime = 0;
-  private final VisionIOInputsAutoLogged[] inputs;
+  private final VisionIO.VisionIOInputs[] inputs;
 
   List<Pose3d> tagPoses = new ArrayList<>();
   List<Pose3d> robotPoses = new ArrayList<>();
@@ -66,9 +66,9 @@ public class Vision extends SubsystemBase {
     this.io = io;
 
     // Initialize inputs
-    this.inputs = new VisionIOInputsAutoLogged[io.length];
+    this.inputs = new VisionIO.VisionIOInputs[io.length];
     for (int i = 0; i < inputs.length; i++) {
-      inputs[i] = new VisionIOInputsAutoLogged();
+      inputs[i] = new VisionIO.VisionIOInputs();
     }
 
     // Initialize disconnected alerts

@@ -26,16 +26,16 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.lib.util.FieldLayout;
 import frc.robot.Robot;
 import frc.robot.RobotConstants;
-import org.littletonrobotics.junction.AutoLog;
+import org.littletonrobotics.junction.LogTable;
 import org.littletonrobotics.junction.Logger;
+import org.littletonrobotics.junction.inputs.LoggableInputs;
 
 public class Drive extends SubsystemBase{
     /**
      * Once-per-cycle sample of the drivetrain. Logged as an input so replay serves the same pose,
      * speeds, and module states the match code saw, without logging the odometry thread.
      */
-    @AutoLog
-    public static class DriveInputs {
+    public static class DriveInputs implements LoggableInputs {
         public Pose2d pose = Pose2d.kZero;
         public ChassisSpeeds speeds = new ChassisSpeeds();
         public SwerveModuleState[] moduleStates = emptyModuleStates();
@@ -43,6 +43,28 @@ public class Drive extends SubsystemBase{
         public double odometryPeriodSeconds = 0.02;
         public int failedDaqs = 0;
         public double[] moduleSupplyCurrentAmps = new double[4];
+
+        @Override
+        public void toLog(LogTable table) {
+            table.put("Pose", pose);
+            table.put("Speeds", speeds);
+            table.put("ModuleStates", moduleStates);
+            table.put("ModuleTargets", moduleTargets);
+            table.put("OdometryPeriodSeconds", odometryPeriodSeconds);
+            table.put("FailedDaqs", failedDaqs);
+            table.put("ModuleSupplyCurrentAmps", moduleSupplyCurrentAmps);
+        }
+
+        @Override
+        public void fromLog(LogTable table) {
+            pose = table.get("Pose", pose);
+            speeds = table.get("Speeds", speeds);
+            moduleStates = table.get("ModuleStates", moduleStates);
+            moduleTargets = table.get("ModuleTargets", moduleTargets);
+            odometryPeriodSeconds = table.get("OdometryPeriodSeconds", odometryPeriodSeconds);
+            failedDaqs = table.get("FailedDaqs", failedDaqs);
+            moduleSupplyCurrentAmps = table.get("ModuleSupplyCurrentAmps", moduleSupplyCurrentAmps);
+        }
     }
 
     private static SwerveModuleState[] emptyModuleStates() {
@@ -54,7 +76,7 @@ public class Drive extends SubsystemBase{
         };
     }
 
-    private final DriveInputsAutoLogged driveInputs = new DriveInputsAutoLogged();
+    private final DriveInputs driveInputs = new DriveInputs();
 
     /** State object returned to the rest of the robot. Fields are the sampled inputs, not a live CAN read. */
     private final SwerveDriveState publishedState = new SwerveDriveState();

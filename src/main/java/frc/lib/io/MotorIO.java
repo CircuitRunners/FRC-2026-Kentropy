@@ -11,7 +11,8 @@ import edu.wpi.first.units.measure.*;
 import edu.wpi.first.util.sendable.Sendable;
 import edu.wpi.first.util.sendable.SendableBuilder;
 import java.util.function.UnaryOperator;
-import org.littletonrobotics.junction.AutoLog;
+import org.littletonrobotics.junction.LogTable;
+import org.littletonrobotics.junction.inputs.LoggableInputs;
 
 /**
  * Abstract class used to control a main motor and any number of followers for a mechanism.
@@ -335,14 +336,33 @@ public abstract class MotorIO implements Sendable {
 	 * Primitive snapshot of the main motor, logged once per cycle. Mechanism position and velocity
 	 * use this MotorIO's configured units. Followers are not logged; control code only reads the main motor.
 	 */
-	@AutoLog
-	public static class MotorIOLoggedInputs {
+	public static class MotorIOLoggedInputs implements LoggableInputs {
 		public double position = 0.0;
 		public double velocity = 0.0;
 		public double statorCurrentAmps = 0.0;
 		public double supplyCurrentAmps = 0.0;
 		public double motorVoltageVolts = 0.0;
 		public double motorTemperatureCelsius = 0.0;
+
+		@Override
+		public void toLog(LogTable table) {
+			table.put("Position", position);
+			table.put("Velocity", velocity);
+			table.put("StatorCurrentAmps", statorCurrentAmps);
+			table.put("SupplyCurrentAmps", supplyCurrentAmps);
+			table.put("MotorVoltageVolts", motorVoltageVolts);
+			table.put("MotorTemperatureCelsius", motorTemperatureCelsius);
+		}
+
+		@Override
+		public void fromLog(LogTable table) {
+			position = table.get("Position", position);
+			velocity = table.get("Velocity", velocity);
+			statorCurrentAmps = table.get("StatorCurrentAmps", statorCurrentAmps);
+			supplyCurrentAmps = table.get("SupplyCurrentAmps", supplyCurrentAmps);
+			motorVoltageVolts = table.get("MotorVoltageVolts", motorVoltageVolts);
+			motorTemperatureCelsius = table.get("MotorTemperatureCelsius", motorTemperatureCelsius);
+		}
 	}
 
 	/** Copies the latest hardware sample into the logged input object. */
