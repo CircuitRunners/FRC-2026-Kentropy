@@ -10,8 +10,11 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.lib.io.MotorIO;
+import frc.lib.io.MotorIOLoggedInputsAutoLogged;
 import frc.lib.io.MotorIO.Setpoint;
 import frc.robot.Robot;
+import frc.robot.RobotConstants;
+import org.littletonrobotics.junction.Logger;
 
 import java.util.function.Supplier;
 
@@ -21,6 +24,7 @@ import java.util.function.Supplier;
 public class MotorSubsystem<IO extends MotorIO> extends SubsystemBase {
 	protected final IO io;
 	protected final String name;
+	private final MotorIOLoggedInputsAutoLogged loggedInputs = new MotorIOLoggedInputsAutoLogged();
 
 	/**
 	 * Creates a MotorSubsystem with a MotorIO and name for telemetry.
@@ -35,8 +39,18 @@ public class MotorSubsystem<IO extends MotorIO> extends SubsystemBase {
 
 	@Override
 	public void periodic() {
-		io.updateInputs();
+		if (!RobotConstants.isReplay()) {
+			io.updateInputs();
+			io.captureLoggedInputs(loggedInputs);
+		}
+		Logger.processInputs("Motors/" + name, loggedInputs);
+		if (RobotConstants.isReplay()) {
+			io.applyLoggedInputs(loggedInputs);
+		}
+
 		Robot.batteryLogger.reportCurrentUsage(name, getSupplyCurrent().in(Units.Amps));
+		Logger.recordOutput("Motors/" + name + "/SetpointMode", io.getSetpoint().mode.name());
+		Logger.recordOutput("Motors/" + name + "/Setpoint", io.getSetpointDoubleInUnits());
 		outputTelemetry();
 	}
 

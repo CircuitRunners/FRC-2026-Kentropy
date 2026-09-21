@@ -13,6 +13,8 @@ import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Transform2d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
+import edu.wpi.first.math.kinematics.SwerveModulePosition;
+import edu.wpi.first.math.kinematics.SwerveModuleState;
 import edu.wpi.first.units.Units;
 import edu.wpi.first.units.measure.Time;
 import edu.wpi.first.wpilibj.Timer;
@@ -24,10 +26,38 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.lib.util.FieldLayout;
 import frc.robot.Robot;
 import frc.robot.RobotConstants;
+import org.littletonrobotics.junction.AutoLog;
+import org.littletonrobotics.junction.Logger;
 
 public class Drive extends SubsystemBase{
-    /**The most recently read drivetrain state */
-    private SwerveDriveState lastReadState;
+    /**
+     * Once-per-cycle sample of the drivetrain. Logged as an input so replay serves the same pose,
+     * speeds, and module states the match code saw, without logging the odometry thread.
+     */
+    @AutoLog
+    public static class DriveInputs {
+        public Pose2d pose = Pose2d.kZero;
+        public ChassisSpeeds speeds = new ChassisSpeeds();
+        public SwerveModuleState[] moduleStates = emptyModuleStates();
+        public SwerveModuleState[] moduleTargets = emptyModuleStates();
+        public double odometryPeriodSeconds = 0.02;
+        public int failedDaqs = 0;
+        public double[] moduleSupplyCurrentAmps = new double[4];
+    }
+
+    private static SwerveModuleState[] emptyModuleStates() {
+        return new SwerveModuleState[] {
+            new SwerveModuleState(),
+            new SwerveModuleState(),
+            new SwerveModuleState(),
+            new SwerveModuleState()
+        };
+    }
+
+    private final DriveInputsAutoLogged driveInputs = new DriveInputsAutoLogged();
+
+    /** State object returned to the rest of the robot. Fields are the sampled inputs, not a live CAN read. */
+    private final SwerveDriveState publishedState = new SwerveDriveState();
 
     /** The swerve drivetrain controller created from tuner constants */
     private final CommandSwerveDrivetrain drivetrain = TunerConstants.createDrivetrain();
@@ -43,8 +73,19 @@ public class Drive extends SubsystemBase{
     private final Field2d elasticPose = new Field2d();
 
     public Drive() {
-        lastReadState = drivetrain.getState();
-        drivetrain.registerTelemetry(telemetry::telemeterize);
+        publishedState.Pose = driveInputs.pose;
+        publishedState.Speeds = driveInputs.speeds;
+        publishedState.ModuleStates = driveInputs.moduleStates;
+        publishedState.ModuleTargets = driveInputs.moduleTargets;
+        publishedState.ModulePositions = new SwerveModulePosition[] {
+            new SwerveModulePosition(),
+            new SwerveModulePosition(),
+            new SwerveModulePosition(),
+            new SwerveModulePosition()
+        };
+        if (!RobotConstants.isReplay()) {
+            drivetrain.registerTelemetry(telemetry::telemeterize);
+        }
         SmartDashboard.putData("Drive", this);
         SmartDashboard.putData("Elastic Field 2D", elasticPose);
     }
@@ -59,21 +100,79 @@ public class Drive extends SubsystemBase{
 
     @Override
     /**
-     * Periodic method that updates the drivetrain state and outputs telemetry to dashboard.
+     * Samples drivetrain state once per robot cycle, then logs it.
+     * Replay replaces the sample with the logged match data before anything else reads it.
      */
     public void periodic() {
-        lastReadState = drivetrain.getState();
+        if (!RobotConstants.isReplay()) {
+            captureHardwareState();
+        }
+        Logger.processInputs("Drive", driveInputs);
+        publishSampledState();
         outputTelemetry();
     }
+
+    private void captureHardwareState() {
+        SwerveDriveState measured = drivetrain.getState();
+        driveInputs.pose = measured.Pose == null ? Pose2d.kZero : measured.Pose;
+        copySpeeds(measured.Speeds, driveInputs.speeds);
+        copyModuleStates(measured.ModuleStates, driveInputs.moduleStates);
+        copyModuleStates(measured.ModuleTargets, driveInputs.moduleTargets);
+        driveInputs.odometryPeriodSeconds = measured.OdometryPeriod;
+        driveInputs.failedDaqs = measured.FailedDaqs;
+        captureModuleCurrents();
+    }
+
+    private void captureModuleCurrents() {
+        SwerveModule<TalonFX, TalonFX, CANcoder>[] modules = getDrivetrain().getModules();
+        int count = Math.min(modules.length, driveInputs.moduleSupplyCurrentAmps.length);
+        for (int i = 0; i < count; i++) {
+            driveInputs.moduleSupplyCurrentAmps[i] =
+                    modules[i].getDriveMotor().getSupplyCurrent().getValueAsDouble()
+                            + modules[i].getSteerMotor().getSupplyCurrent().getValueAsDouble();
+        }
+    }
+
+    private void publishSampledState() {
+        publishedState.Pose = driveInputs.pose;
+        publishedState.Speeds = driveInputs.speeds;
+        publishedState.ModuleStates = driveInputs.moduleStates;
+        publishedState.ModuleTargets = driveInputs.moduleTargets;
+        publishedState.OdometryPeriod = driveInputs.odometryPeriodSeconds;
+        publishedState.FailedDaqs = driveInputs.failedDaqs;
+    }
+
+    private static void copySpeeds(ChassisSpeeds source, ChassisSpeeds destination) {
+        if (source == null) {
+            destination.vxMetersPerSecond = 0.0;
+            destination.vyMetersPerSecond = 0.0;
+            destination.omegaRadiansPerSecond = 0.0;
+            return;
+        }
+        destination.vxMetersPerSecond = source.vxMetersPerSecond;
+        destination.vyMetersPerSecond = source.vyMetersPerSecond;
+        destination.omegaRadiansPerSecond = source.omegaRadiansPerSecond;
+    }
+
+    private static void copyModuleStates(SwerveModuleState[] source, SwerveModuleState[] destination) {
+        for (int i = 0; i < destination.length; i++) {
+            if (source != null && i < source.length && source[i] != null) {
+                destination[i].speedMetersPerSecond = source[i].speedMetersPerSecond;
+                destination[i].angle = source[i].angle == null ? Rotation2d.kZero : source[i].angle;
+            } else {
+                destination[i].speedMetersPerSecond = 0.0;
+                destination[i].angle = Rotation2d.kZero;
+            }
+        }
+    }
+
     /**
      * Outputs telemetry and pose data to SmartDashboard.
      */
     public void outputTelemetry() {
-        // telemetry.telemeterize(lastReadState);
         elasticPose.setRobotPose(getPose());
-        // energy draw
-        for (SwerveModule<TalonFX, TalonFX, CANcoder> module : getDrivetrain().getModules()) {
-            Robot.batteryLogger.reportCurrentUsage("Drivebase", module.getDriveMotor().getSupplyCurrent().getValueAsDouble() + module.getSteerMotor().getSupplyCurrent().getValueAsDouble());
+        for (double amps : driveInputs.moduleSupplyCurrentAmps) {
+            Robot.batteryLogger.reportCurrentUsage("Drivebase", amps);
         }
     }
 
@@ -82,7 +181,7 @@ public class Drive extends SubsystemBase{
      * @return the most recent {@link SwerveDriveState}.
      */
     public SwerveDriveState getState() {
-        return drivetrain.getState();
+        return publishedState;
     }
 
     /**
@@ -90,7 +189,7 @@ public class Drive extends SubsystemBase{
      * @return The robot's pose as a {@link Pose2d}.
      */
     public Pose2d getPose() {
-        return lastReadState.Pose;
+        return driveInputs.pose;
     }
 
     public Pose2d getLookaheadPose(Time lookaheadTime) {

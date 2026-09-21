@@ -11,25 +11,27 @@ import com.ctre.phoenix6.SignalLogger;
 import edu.wpi.first.hal.AllianceStationID;
 import edu.wpi.first.math.kinematics.SwerveModuleState;
 import edu.wpi.first.units.Units;
-import edu.wpi.first.wpilibj.DataLogManager;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import edu.wpi.first.wpilibj.RobotController;
 import edu.wpi.first.wpilibj.Threads;
-import edu.wpi.first.wpilibj.TimedRobot;
 import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj.simulation.DriverStationSim;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
+import frc.lib.logging.AdvantageKitSetup;
 import frc.lib.logging.LogUtil.GcStatsCollector;
 import frc.lib.logging.LoggedTracer;
 import frc.lib.util.Stopwatch;
 import frc.robot.auto.AutoModeSelector;
-import frc.robot.auto.autos.advancedChooser.AdvancedAutonChooser;
 import frc.robot.energy.BatteryLogger;
 
-public class Robot extends TimedRobot {
+import org.littletonrobotics.junction.AutoLog;
+import org.littletonrobotics.junction.LoggedRobot;
+import org.littletonrobotics.junction.Logger;
+
+public class Robot extends LoggedRobot {
     private final RobotContainer mRobotContainer;
     private Command mAutonomousCommand;
     public static final Stopwatch autoTimer = new Stopwatch();
@@ -37,7 +39,7 @@ public class Robot extends TimedRobot {
     private boolean autoDelayTimerPublished = false;
 
     public static final BatteryLogger batteryLogger = new BatteryLogger();
-    private final BatteryIOInputs batteryInputs = new BatteryIOInputs();
+    private final BatteryIOInputsAutoLogged batteryInputs = new BatteryIOInputsAutoLogged();
     private final GcStatsCollector m_gcStatsCollector = new GcStatsCollector();
 // private AutoModeSelector mAutoModeSelector;
     private AutoModeSelector mAutoModeSelector;
@@ -46,19 +48,23 @@ public class Robot extends TimedRobot {
 
     private long disabledLoopCount = 0;
     public Robot() {
+        // Logger must be running before joysticks and subsystems so replay can patch inputs.
+        AdvantageKitSetup.start(this);
+
         mRobotContainer = new RobotContainer();
         mAutoModeSelector = new AutoModeSelector(mRobotContainer.drive, mRobotContainer.superstructure, RobotConstants.mAutoFactory);
         
         DriverStation.silenceJoystickConnectionWarning(true);
-        SignalLogger.enableAutoLogging(true); //false
-        //SignalLogger.stop();
-        batteryLogger.setBatteryVoltage(batteryInputs.batteryVoltage);
-        batteryLogger.setRioCurrent(batteryInputs.rioCurrent);
+        // Phoenix auto-logging records every status signal into a second log. AdvantageKit already
+        // stores the measurements control code reads. Leave explicit SysId writes in place; they
+        // no-op until SignalLogger.start() is called.
+        SignalLogger.enableAutoLogging(false);
     }
 
     @Override
     public void robotPeriodic() {
         try {
+			updatePowerInputs();
 			Threads.setCurrentThreadPriority(true, 20);
 
 			double commandSchedulerStart = Timer.getTimestamp();
@@ -91,9 +97,18 @@ public class Robot extends TimedRobot {
     @Override
     public void robotInit() {
         RobotController.setBrownoutVoltage(Units.Volts.of(RobotConstants.kBrownoutVoltage));
-        DataLogManager.start();
         SmartDashboard.putData("Auto Chooser", mAutoModeSelector.getAutoChooser()); 
         // CenterPreload.publishManifest();
+    }
+
+    private void updatePowerInputs() {
+        if (!RobotConstants.isReplay()) {
+            batteryInputs.batteryVoltage = RobotController.getBatteryVoltage();
+            batteryInputs.rioCurrent = RobotController.getInputCurrent();
+        }
+        Logger.processInputs("Power", batteryInputs);
+        batteryLogger.setBatteryVoltage(batteryInputs.batteryVoltage);
+        batteryLogger.setRioCurrent(batteryInputs.rioCurrent);
     }
 
 
@@ -128,7 +143,6 @@ public class Robot extends TimedRobot {
         autoTimer.resetAndStart();
         autoDelayTimerRunning = true;
         autoDelayTimerPublished = false;
-        DataLogManager.log("Auto Started");
         mAutonomousCommand = mAutoModeSelector.getSelectedCommand();
         if (mAutonomousCommand != null) {
 			CommandScheduler.getInstance().schedule(mAutonomousCommand);
@@ -159,7 +173,6 @@ public class Robot extends TimedRobot {
 
     @Override
     public void teleopInit() {
-        DataLogManager.log("Teleop Started");
         if (mAutonomousCommand != null) {
             mAutonomousCommand.cancel();
         }
@@ -196,8 +209,9 @@ public class Robot extends TimedRobot {
     return false;
     }
 
+    @AutoLog
     public static class BatteryIOInputs {
-    public double batteryVoltage = 12.6;
-    public double rioCurrent = 0.0;
-  }
+        public double batteryVoltage = 12.6;
+        public double rioCurrent = 0.0;
+    }
 }

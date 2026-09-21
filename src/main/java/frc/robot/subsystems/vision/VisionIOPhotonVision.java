@@ -25,6 +25,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Supplier;
+import frc.robot.RobotConstants;
 import org.photonvision.EstimatedRobotPose;
 import org.photonvision.PhotonCamera;
 import org.photonvision.PhotonPoseEstimator;
@@ -48,6 +49,10 @@ public class VisionIOPhotonVision implements VisionIO {
 
   @Override
   public void updateInputs(VisionIOInputs inputs) {
+    if (RobotConstants.isReplay()) {
+      return;
+    }
+
     inputs.connected = camera.isConnected();
 
     Set<Short> tagIds = new HashSet<>();
