@@ -16,10 +16,12 @@ import edu.wpi.first.units.measure.Distance;
 import edu.wpi.first.units.measure.Time;
 import frc.lib.io.trigger.CANRangeSensorIO;
 import frc.lib.io.trigger.CANRangeSensorIO.CANRangeTriggerIOConfig;
+import frc.lib.io.trigger.ReplayCANRangeSensorIO;
 import frc.lib.io.trigger.SensorIO;
 import frc.lib.io.trigger.SimulatedSensorIO;
 import frc.robot.Ports;
 import frc.robot.Robot;
+import frc.robot.RobotConstants;
 
 public class SuperstructureConstants {
 
@@ -72,6 +74,9 @@ public class SuperstructureConstants {
 					"Hopper CAN");
 
 			public static final SensorIO getCANRange() {
+				if (RobotConstants.isReplay()) {
+					return new ReplayCANRangeSensorIO(CONFIG, DEBOUNCE_TIME);
+				}
 				if (Robot.isReal()) {
 					try {
 						return new CANRangeSensorIO(CONFIG, DEBOUNCE_TIME);
@@ -110,6 +115,9 @@ public class SuperstructureConstants {
 					"Ball Tunnel CAN");
 
 			public static final SensorIO getCANRange() {
+				if (RobotConstants.isReplay()) {
+					return new ReplayCANRangeSensorIO(CONFIG, DEBOUNCE_TIME);
+				}
 				if (Robot.isReal()) {
 					try {
 						return new CANRangeSensorIO(CONFIG, DEBOUNCE_TIME);

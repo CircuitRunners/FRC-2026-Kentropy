@@ -11,6 +11,7 @@ import edu.wpi.first.units.measure.*;
 import edu.wpi.first.util.sendable.Sendable;
 import edu.wpi.first.util.sendable.SendableBuilder;
 import java.util.function.UnaryOperator;
+import org.littletonrobotics.junction.AutoLog;
 
 /**
  * Abstract class used to control a main motor and any number of followers for a mechanism.
@@ -328,6 +329,40 @@ public abstract class MotorIO implements Sendable {
 		// 			},
 		// 			null);
 		// }
+	}
+
+	/**
+	 * Primitive snapshot of the main motor, logged once per cycle. Mechanism position and velocity
+	 * use this MotorIO's configured units. Followers are not logged; control code only reads the main motor.
+	 */
+	@AutoLog
+	public static class MotorIOLoggedInputs {
+		public double position = 0.0;
+		public double velocity = 0.0;
+		public double statorCurrentAmps = 0.0;
+		public double supplyCurrentAmps = 0.0;
+		public double motorVoltageVolts = 0.0;
+		public double motorTemperatureCelsius = 0.0;
+	}
+
+	/** Copies the latest hardware sample into the logged input object. */
+	public void captureLoggedInputs(MotorIOLoggedInputs logged) {
+		logged.position = inputs.position.in(unitType);
+		logged.velocity = inputs.velocity.in(unitType.per(time));
+		logged.statorCurrentAmps = inputs.statorCurrent.in(Units.Amps);
+		logged.supplyCurrentAmps = inputs.supplyCurrent.in(Units.Amps);
+		logged.motorVoltageVolts = inputs.motorVoltage.in(Units.Volts);
+		logged.motorTemperatureCelsius = inputs.motorTemperature.in(Units.Celsius);
+	}
+
+	/** Restores a logged sample so getters return replayed measurements. */
+	public void applyLoggedInputs(MotorIOLoggedInputs logged) {
+		inputs.position = unitType.of(logged.position);
+		inputs.velocity = unitType.per(time).of(logged.velocity);
+		inputs.statorCurrent = Units.Amps.of(logged.statorCurrentAmps);
+		inputs.supplyCurrent = Units.Amps.of(logged.supplyCurrentAmps);
+		inputs.motorVoltage = Units.Volts.of(logged.motorVoltageVolts);
+		inputs.motorTemperature = Units.Celsius.of(logged.motorTemperatureCelsius);
 	}
 
 	/**

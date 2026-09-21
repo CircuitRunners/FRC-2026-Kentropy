@@ -13,7 +13,6 @@ import com.ctre.phoenix6.swerve.SwerveRequest;
 
 import choreo.auto.AutoFactory;
 import edu.wpi.first.units.Units;
-import edu.wpi.first.wpilibj.DataLogManager;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.RobotBase;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
@@ -45,6 +44,7 @@ import frc.robot.subsystems.shooter.Shooter;
 import frc.robot.subsystems.superstructure.Superstructure;
 import frc.robot.subsystems.vision.Vision;
 import frc.robot.subsystems.vision.VisionConstants;
+import frc.robot.subsystems.vision.VisionIO;
 import frc.robot.subsystems.vision.VisionIOPhotonVision;
 import frc.robot.subsystems.vision.VisionIOPhotonVisionSim;
 
@@ -58,13 +58,23 @@ public class RobotContainer {
     public final Superstructure superstructure = new Superstructure(drive, intakeRollers, intakeDeploy, shooter, feeder, hood);
     private final Vision vision = new Vision(
         drive.getDrivetrain().getVisionConsumer(),
-        (RobotBase.isSimulation())
-        ? new VisionIOPhotonVisionSim(VisionConstants.leftCameraName, VisionConstants.robotToLeft, drive::getPose)
-        : new VisionIOPhotonVision(VisionConstants.leftCameraName, VisionConstants.robotToLeft, drive::getPose)
+        visionIO()
         // (RobotBase.isSimulation())
         // ? new VisionIOPhotonVisionSim(VisionConstants.rightCameraName, VisionConstants.robotToRight, drive::getPose)
         // : new VisionIOPhotonVision(VisionConstants.rightCameraName, VisionConstants.robotToRight, drive::getPose)
     );
+
+    private VisionIO visionIO() {
+        if (RobotConstants.isReplay()) {
+            return new VisionIO() {};
+        }
+        if (RobotBase.isSimulation()) {
+            return new VisionIOPhotonVisionSim(
+                    VisionConstants.leftCameraName, VisionConstants.robotToLeft, drive::getPose);
+        }
+        return new VisionIOPhotonVision(
+                VisionConstants.leftCameraName, VisionConstants.robotToLeft, drive::getPose);
+    }
 
     private final ControlBoard controlBoard = ControlBoard.getInstance(drive, shooter, hood, intakeDeploy, intakeRollers, feeder, superstructure);
     private final ShotCalculator shotCalculator = ShotCalculator.getInstance(drive);

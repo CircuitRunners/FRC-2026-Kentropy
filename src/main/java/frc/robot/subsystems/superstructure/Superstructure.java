@@ -35,6 +35,7 @@ import frc.robot.subsystems.intakeDeploy.IntakeDeployConstants;
 import frc.robot.subsystems.intakeRollers.IntakeRollers;
 import frc.robot.subsystems.shooter.Shooter;
 import frc.lib.drive.PIDToPoseCommand;
+import org.littletonrobotics.junction.Logger;
 
 public class Superstructure extends SubsystemBase {
     private final Drive drive;
@@ -80,6 +81,9 @@ public class Superstructure extends SubsystemBase {
       updateHoodSetpoint();
       updateHeadingSetpoint();
       SuperstructureConstants.CANRanges.update();
+      Logger.recordOutput("Superstructure/State", state.name());
+      Logger.recordOutput("Superstructure/HeadingSetpointRadians", headingSetpoint.getRadians());
+      Logger.recordOutput("Superstructure/ShootOnTheMove", shootOnTheMove);
     }
 
     public void updateShooterSetpoint() {
