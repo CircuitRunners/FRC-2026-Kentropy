@@ -76,11 +76,11 @@ public class ShooterConstants {
 	}
 
     public static MotorIOTalonFX getMotorIO() {
-		// if (Robot.isReal()) {
+		if (Robot.isReal()) {
 			return new MotorIOTalonFX(getIOConfig());
-		// } else {
-		// 	return new MotorIOTalonFXSim(getIOConfig(), new RollerSim(getSimConstants()));
-		// }
+		} else {
+			return new MotorIOTalonFXSim(getIOConfig(), new RollerSim(getSimConstants()));
+		}
 	}
 
     public static RollerSimConstants getSimConstants() {
@@ -88,7 +88,8 @@ public class ShooterConstants {
 
 		simConstants.motor = DCMotor.getKrakenX60Foc(4);
 		simConstants.gearing = kGearing;
-		simConstants.momentOfInertia = 0.000000001;
+		// Large enough that a 5 ms sim step stays finite. 1e-9 kg m^2 overflows velocity.
+		simConstants.momentOfInertia = 0.004;
 
 		return simConstants;
 	}

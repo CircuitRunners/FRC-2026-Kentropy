@@ -23,6 +23,7 @@ public class PivotSim extends MechanismSim {
 	 */
 	public PivotSim(PivotSimConstants constants) {
 		super(constants.gearing);
+		setFreeCurrentAmps(constants.motor.freeCurrentAmps);
 		sim = new SingleJointedArmSim(
 				constants.motor,
 				constants.gearing,
@@ -35,7 +36,7 @@ public class PivotSim extends MechanismSim {
 	}
 
 	@Override
-	public void setVoltage(Voltage voltage) {
+	protected void applyVoltage(Voltage voltage) {
 		sim.setInputVoltage(voltage.in(Units.Volts));
 	}
 

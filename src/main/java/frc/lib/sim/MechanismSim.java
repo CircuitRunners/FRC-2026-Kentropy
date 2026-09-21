@@ -16,6 +16,8 @@ import edu.wpi.first.wpilibj.Timer;
 public abstract class MechanismSim {
 	private Time lastTimeStamp;
 	private final double gearing;
+	private Voltage appliedVoltage = Units.Volts.of(0.0);
+	private double freeCurrentAmps = 0.0;
 
 	/**
 	 * Converts mechanism units to rotor units by accounting for gearing.
@@ -32,7 +34,49 @@ public abstract class MechanismSim {
 	 *
 	 * @param voltage Voltage to set.
 	 */
-	public abstract void setVoltage(Voltage voltage);
+	public final void setVoltage(Voltage voltage) {
+		appliedVoltage = voltage;
+		applyVoltage(voltage);
+	}
+
+	/**
+	 * Applies a voltage to the underlying physics model.
+	 *
+	 * @param voltage Voltage applied to the mechanism.
+	 */
+	protected abstract void applyVoltage(Voltage voltage);
+
+	/**
+	 * No-load current of the motor group, drawn while the mechanism is powered.
+	 *
+	 * @param freeCurrentAmps Free current of every motor in the mechanism, in amps.
+	 */
+	protected final void setFreeCurrentAmps(double freeCurrentAmps) {
+		this.freeCurrentAmps = freeCurrentAmps;
+	}
+
+	/**
+	 * Battery current for the applied voltage. The physics model supplies the torque-producing
+	 * current, and the motor's free current is added so a mechanism that is running, not only
+	 * accelerating, still draws current.
+	 *
+	 * @param supplyVoltage Bus voltage the motor controller is powered from.
+	 * @return Current drawn from the supply.
+	 */
+	public Current getSupplyCurrent(Voltage supplyVoltage) {
+		double busVolts = supplyVoltage.in(Units.Volts);
+		if (busVolts < 1.0) {
+			busVolts = 12.0;
+		}
+		double appliedVolts = appliedVoltage.in(Units.Volts);
+		double statorAmps = getStatorCurrent().in(Units.Amps);
+		double supplyAmps = statorAmps * appliedVolts / busVolts;
+		if (Math.abs(appliedVolts) > 0.05) {
+			double dutyCycle = Math.min(Math.abs(appliedVolts) / 12.0, 1.0);
+			supplyAmps += Math.copySign(freeCurrentAmps * dutyCycle, appliedVolts);
+		}
+		return Units.Amps.of(supplyAmps);
+	}
 
 	/**
 	 * Gets the mechansim position of the simulated system.

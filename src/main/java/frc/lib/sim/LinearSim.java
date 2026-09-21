@@ -27,6 +27,7 @@ public class LinearSim extends MechanismSim {
 	 */
 	public LinearSim(LinearSimConstants constants) {
 		super(constants.gearing);
+		setFreeCurrentAmps(constants.motor.freeCurrentAmps);
 		this.converter = constants.converter;
 		sim = new edu.wpi.first.wpilibj.simulation.ElevatorSim(
 				constants.motor,
@@ -40,7 +41,7 @@ public class LinearSim extends MechanismSim {
 	}
 
 	@Override
-	public void setVoltage(Voltage voltage) {
+	protected void applyVoltage(Voltage voltage) {
 		sim.setInputVoltage(voltage.in(Units.Volts));
 	}
 

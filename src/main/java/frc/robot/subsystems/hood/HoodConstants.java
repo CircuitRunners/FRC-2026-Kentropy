@@ -6,12 +6,17 @@ import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.ctre.phoenix6.signals.StaticFeedforwardSignValue;
 
+import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.units.Units;
 import edu.wpi.first.units.measure.Angle;
 import frc.lib.bases.ServoMotorSubsystem.ServoHomingConfig;
 import frc.lib.io.MotorIOTalonFX;
 import frc.lib.io.MotorIOTalonFX.MotorIOTalonFXConfig;
+import frc.lib.io.MotorIOTalonFXSim;
+import frc.lib.sim.PivotSim;
+import frc.lib.sim.PivotSim.PivotSimConstants;
 import frc.robot.Ports;
+import frc.robot.Robot;
 
 public class HoodConstants {
     public static final double kGearing = (36.0 / 12.0) * (160.0 / 10.0);
@@ -69,7 +74,24 @@ public class HoodConstants {
 	}
 
     public static MotorIOTalonFX getMotorIO() {
-		return new MotorIOTalonFX(getIOConfig());
+		if (Robot.isReal()) {
+			return new MotorIOTalonFX(getIOConfig());
+		} else {
+			return new MotorIOTalonFXSim(getIOConfig(), new PivotSim(getSimConstants()));
+		}
+	}
+
+	public static PivotSimConstants getSimConstants() {
+		PivotSimConstants simConstants = new PivotSimConstants();
+		simConstants.gearing = kGearing;
+		simConstants.armLength = Units.Inches.of(8.0);
+		simConstants.momentOfInertia = Units.KilogramSquareMeters.of(0.02);
+		simConstants.motor = DCMotor.getKrakenX60Foc(1);
+		simConstants.mechanismMaxHardStop = kMaxAngle;
+		simConstants.mechanismMinHardStop = kMinAngle;
+		simConstants.simGravity = true;
+		simConstants.mechanismStartPos = kMinAngle;
+		return simConstants;
 	}
 
     public static ServoHomingConfig getServoHomingConfig() {

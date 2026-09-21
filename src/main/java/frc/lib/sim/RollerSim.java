@@ -22,13 +22,14 @@ public class RollerSim extends MechanismSim {
 	 */
 	public RollerSim(RollerSimConstants constants) {
 		super(constants.gearing);
+		setFreeCurrentAmps(constants.motor.freeCurrentAmps);
 		sim = new FlywheelSim(
 				LinearSystemId.createFlywheelSystem(constants.motor, constants.momentOfInertia, constants.gearing),
 				constants.motor);
 	}
 
 	@Override
-	public void setVoltage(Voltage voltage) {
+	protected void applyVoltage(Voltage voltage) {
 		sim.setInputVoltage(voltage.in(Units.Volts));
 	}
 

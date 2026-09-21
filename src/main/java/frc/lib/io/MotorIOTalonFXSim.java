@@ -48,11 +48,18 @@ public class MotorIOTalonFXSim extends MotorIOTalonFX {
 	protected void updateMotorInputs(Inputs inputsToUpdate, TalonFX motor) {
 		inputsToUpdate.position = sim.getPosition();
 		inputsToUpdate.velocity = sim.getVelocity();
-		inputsToUpdate.statorCurrent = sim.getStatorCurrent();
-		inputsToUpdate.supplyCurrent =
-				Units.Amps.of(main.getSimState().getSupplyCurrent()).times(getMotorInvertMultiplier());
 		inputsToUpdate.motorVoltage =
-				Units.Volts.of(main.getSimState().getMotorVoltage()).times(getMotorInvertMultiplier());
+				Units.Volts.of(motor.getSimState().getMotorVoltage()).times(getMotorInvertMultiplier());
+		if (motor == main) {
+			inputsToUpdate.statorCurrent = sim.getStatorCurrent();
+			// updateSimStates holds the simulated bus at 12 V.
+			inputsToUpdate.supplyCurrent = sim.getSupplyCurrent(Units.Volts.of(12.0));
+		} else {
+			// The physics model already includes every motor in the mechanism. Followers must not
+			// report that current again or the battery total is counted once per motor.
+			inputsToUpdate.statorCurrent = Units.Amps.of(0.0);
+			inputsToUpdate.supplyCurrent = Units.Amps.of(0.0);
+		}
 	}
 
 	/**
