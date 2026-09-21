@@ -7,8 +7,8 @@
    "bumpSpeed":{
     "dimension":"LinVel",
     "var":{
-     "exp":"4 m / s",
-     "val":4.0
+     "exp":"2.5 m / s",
+     "val":2.5
     }
    },
    "closeOffset":{
@@ -56,8 +56,8 @@
    "maxSillySpeed":{
     "dimension":"LinVel",
     "var":{
-     "exp":"2.5 m / s",
-     "val":2.5
+     "exp":"3 m / s",
+     "val":3.0
     }
    }
   },
@@ -92,16 +92,16 @@
    },
    "leftBumpEnd":{
     "x":{
-     "exp":"3.0693941593170164 m",
-     "val":3.0693941593170164
+     "exp":"2.4992945194244385 m",
+     "val":2.4992945194244385
     },
     "y":{
      "exp":"5.5 m",
      "val":5.5
     },
     "heading":{
-     "exp":"-0.733557812090314 rad",
-     "val":-0.733557812090314
+     "exp":"-0.5992892816814769 rad",
+     "val":-0.5992892816814769
     }
    },
    "leftBumpIntermediate":{
@@ -114,8 +114,8 @@
      "val":7.367389678955078
     },
     "heading":{
-     "exp":"leftShoot.heading",
-     "val":-0.7615597742044521
+     "exp":"180 deg",
+     "val":3.141592653589793
     }
    },
    "leftBumpStart":{
@@ -128,8 +128,8 @@
      "val":5.5
     },
     "heading":{
-     "exp":"-0.733557812090314 rad",
-     "val":-0.733557812090314
+     "exp":"-0.5992892816814769 rad",
+     "val":-0.5992892816814769
     }
    },
    "leftIntermediate":{
@@ -143,7 +143,7 @@
     },
     "heading":{
      "exp":"leftShoot.heading",
-     "val":-0.7615597742044521
+     "val":-0.5992892816814769
     }
    },
    "leftIntermediateClose":{
@@ -157,21 +157,21 @@
     },
     "heading":{
      "exp":"leftShoot.heading",
-     "val":-0.7615597742044521
+     "val":-0.5992892816814769
     }
    },
    "leftShoot":{
     "x":{
      "exp":"leftBumpEnd.x",
-     "val":3.0693941593170164
+     "val":2.4992945194244385
     },
     "y":{
      "exp":"leftBumpEnd.y",
      "val":5.5
     },
     "heading":{
-     "exp":"-0.7615597742044521 rad",
-     "val":-0.7615597742044521
+     "exp":"leftBumpEnd.heading",
+     "val":-0.5992892816814769
     }
    },
    "leftStart":{
