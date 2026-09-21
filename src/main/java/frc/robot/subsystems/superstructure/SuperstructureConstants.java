@@ -43,7 +43,7 @@ public class SuperstructureConstants {
 					.withProximityParams(new ProximityParamsConfigs()
 							.withMinSignalStrengthForValidMeasurement(MIN_SIGNAL_THRESHOLD)
 							.withProximityHysteresis(0.01)
-							.withProximityThreshold(0.4))
+							.withProximityThreshold(0.57))
 					.withToFParams(new ToFParamsConfigs()
 							.withUpdateFrequency(50)
 							.withUpdateMode(UpdateModeValue.ShortRangeUserFreq));

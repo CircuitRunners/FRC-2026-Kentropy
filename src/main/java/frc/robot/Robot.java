@@ -106,17 +106,14 @@ public class Robot extends TimedRobot {
     public void disabledPeriodic() {
         disabledLoopCount++;
 
-        // if (DriverStation.getAlliance().isPresent()) {
-		// 	RobotConstants.isRedAlliance = DriverStation.getAlliance().equals(Optional.of(Alliance.Red));
-		// } else {
-		// 	RobotConstants.isRedAlliance =
-		// 			DriverStationSim.getAllianceStationId().equals(AllianceStationID.Red1)
-		// 					|| DriverStationSim.getAllianceStationId().equals(AllianceStationID.Red2)
-		// 					|| DriverStationSim.getAllianceStationId().equals(AllianceStationID.Red3);
-		// }
-
-        //Manual override
-        RobotConstants.isRedAlliance = false; 
+        if (DriverStation.getAlliance().isPresent()) {
+			RobotConstants.isRedAlliance = DriverStation.getAlliance().equals(Optional.of(Alliance.Red));
+		} else {
+			RobotConstants.isRedAlliance =
+					DriverStationSim.getAllianceStationId().equals(AllianceStationID.Red1)
+							|| DriverStationSim.getAllianceStationId().equals(AllianceStationID.Red2)
+							|| DriverStationSim.getAllianceStationId().equals(AllianceStationID.Red3);
+		}
 
         if (disabledLoopCount % 50 == 0) {
         mRobotContainer.zeroIntakeDisabled();
