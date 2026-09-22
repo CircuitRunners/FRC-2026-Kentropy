@@ -17,8 +17,7 @@ import frc.lib.bases.ServoMotorSubsystem.ServoHomingConfig;
 import frc.lib.io.MotorIOTalonFX;
 import frc.lib.io.MotorIOTalonFX.MotorIOTalonFXConfig;
 import frc.lib.io.MotorIOTalonFXSim;
-import frc.lib.sim.PivotSim;
-import frc.lib.sim.PivotSim.PivotSimConstants;
+import frc.lib.sim.YamsMechanism;
 import frc.robot.Ports;
 import frc.robot.Robot;
 
@@ -90,21 +89,20 @@ public class IntakeDeployConstants {
         if (Robot.isReal()) {
             return new MotorIOTalonFX(getIOConfig());
         } else {
-            return new MotorIOTalonFXSim(getIOConfig(), new PivotSim(getSimConstants()));
+            return new MotorIOTalonFXSim(getIOConfig(), getSimConstants());
         }
     }
 
-    public static PivotSimConstants getSimConstants() {
-		PivotSimConstants simConstants = new PivotSimConstants();
+    public static YamsMechanism.Spec getSimConstants() {
+		YamsMechanism.Spec simConstants = new YamsMechanism.Spec();
+		simConstants.model = YamsMechanism.Model.PIVOT;
 		simConstants.gearing = kGearing;
 		simConstants.armLength = kArmLength;
 		simConstants.momentOfInertia = Units.KilogramSquareMeters.of(0.6046665376);
 		simConstants.motor = DCMotor.getKrakenX60Foc(1);
-		simConstants.mechanismMaxHardStop = kStowPosition;
-		simConstants.mechanismMinHardStop = kDeployPosition;
-		simConstants.simGravity = false;
-		simConstants.mechanismStartPos = kStowPosition;
-
+		simConstants.maxHardStop = kStowPosition;
+		simConstants.minHardStop = kDeployPosition;
+		simConstants.startPosition = kStowPosition;
 		return simConstants;
 	}
 

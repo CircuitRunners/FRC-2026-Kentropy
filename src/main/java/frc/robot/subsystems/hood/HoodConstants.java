@@ -13,8 +13,7 @@ import frc.lib.bases.ServoMotorSubsystem.ServoHomingConfig;
 import frc.lib.io.MotorIOTalonFX;
 import frc.lib.io.MotorIOTalonFX.MotorIOTalonFXConfig;
 import frc.lib.io.MotorIOTalonFXSim;
-import frc.lib.sim.PivotSim;
-import frc.lib.sim.PivotSim.PivotSimConstants;
+import frc.lib.sim.YamsMechanism;
 import frc.robot.Ports;
 import frc.robot.Robot;
 
@@ -77,20 +76,20 @@ public class HoodConstants {
 		if (Robot.isReal()) {
 			return new MotorIOTalonFX(getIOConfig());
 		} else {
-			return new MotorIOTalonFXSim(getIOConfig(), new PivotSim(getSimConstants()));
+			return new MotorIOTalonFXSim(getIOConfig(), getSimConstants());
 		}
 	}
 
-	public static PivotSimConstants getSimConstants() {
-		PivotSimConstants simConstants = new PivotSimConstants();
+	public static YamsMechanism.Spec getSimConstants() {
+		YamsMechanism.Spec simConstants = new YamsMechanism.Spec();
+		simConstants.model = YamsMechanism.Model.ARM;
 		simConstants.gearing = kGearing;
 		simConstants.armLength = Units.Inches.of(8.0);
 		simConstants.momentOfInertia = Units.KilogramSquareMeters.of(0.02);
 		simConstants.motor = DCMotor.getKrakenX60Foc(1);
-		simConstants.mechanismMaxHardStop = kMaxAngle;
-		simConstants.mechanismMinHardStop = kMinAngle;
-		simConstants.simGravity = true;
-		simConstants.mechanismStartPos = kMinAngle;
+		simConstants.maxHardStop = kMaxAngle;
+		simConstants.minHardStop = kMinAngle;
+		simConstants.startPosition = kMinAngle;
 		return simConstants;
 	}
 

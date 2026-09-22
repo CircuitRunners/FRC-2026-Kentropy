@@ -15,8 +15,7 @@ import edu.wpi.first.units.measure.Time;
 import frc.lib.io.MotorIOTalonFX;
 import frc.lib.io.MotorIOTalonFX.MotorIOTalonFXConfig;
 import frc.lib.io.MotorIOTalonFXSim;
-import frc.lib.sim.RollerSim;
-import frc.lib.sim.RollerSim.RollerSimConstants;
+import frc.lib.sim.YamsMechanism;
 import frc.robot.Ports;
 import frc.robot.Robot;
 
@@ -79,18 +78,16 @@ public class ShooterConstants {
 		if (Robot.isReal()) {
 			return new MotorIOTalonFX(getIOConfig());
 		} else {
-			return new MotorIOTalonFXSim(getIOConfig(), new RollerSim(getSimConstants()));
+			return new MotorIOTalonFXSim(getIOConfig(), getSimConstants());
 		}
 	}
 
-    public static RollerSimConstants getSimConstants() {
-		RollerSimConstants simConstants = new RollerSimConstants();
-
+    public static YamsMechanism.Spec getSimConstants() {
+		YamsMechanism.Spec simConstants = new YamsMechanism.Spec();
+		simConstants.model = YamsMechanism.Model.FLYWHEEL;
 		simConstants.motor = DCMotor.getKrakenX60Foc(4);
 		simConstants.gearing = kGearing;
-		// Large enough that a 5 ms sim step stays finite. 1e-9 kg m^2 overflows velocity.
-		simConstants.momentOfInertia = 0.004;
-
+		simConstants.momentOfInertia = Units.KilogramSquareMeters.of(0.004);
 		return simConstants;
 	}
 }

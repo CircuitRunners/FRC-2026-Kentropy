@@ -23,6 +23,7 @@ import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import frc.lib.sim.YamsSimulation;
 import frc.lib.util.FieldLayout;
 import frc.robot.Robot;
 import frc.robot.RobotConstants;
@@ -193,8 +194,13 @@ public class Drive extends SubsystemBase{
      */
     public void outputTelemetry() {
         elasticPose.setRobotPose(getPose());
+        double driveSupplyAmps = 0.0;
         for (double amps : driveInputs.moduleSupplyCurrentAmps) {
             Robot.batteryLogger.reportCurrentUsage("Drivebase", amps);
+            driveSupplyAmps += Math.abs(amps);
+        }
+        if (RobotConstants.currentMode == RobotConstants.Mode.SIM) {
+            YamsSimulation.setDriveSupplyCurrent(driveSupplyAmps);
         }
     }
 
