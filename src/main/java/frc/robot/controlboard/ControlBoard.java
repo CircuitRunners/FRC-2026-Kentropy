@@ -74,8 +74,6 @@ public class ControlBoard {
                 (!s.headingLockToggle || s.atShotGoal() || RobotState.isAutonomous()
           ));
 
-        //driver.leftTrigger(0.1).whileTrue(s.intake());
-
         driver.leftTrigger(0.1).and(driver.x().negate())
  				.whileTrue(
  						s.runIntakeIfDeployed());
@@ -88,15 +86,19 @@ public class ControlBoard {
 
 		driver.rightStick().onTrue(Commands.runOnce(() -> superstructure.changeIncrement(12.5)));
 
-		// driver.leftStick().onTrue(Commands.runOnce(() -> s.shooterIncrement = s.shooterIncrement.minus(Units.RPM.of(120.5))));
-
-		// driver.rightStick().onTrue(Commands.runOnce(() -> s.shooterIncrement = s.shooterIncrement.plus(Units.RPM.of(120.5))));
-
         driver.x()
 		.and(() -> s.ignoreHubState || hubActiveOrPassing.getAsBoolean())
 		.and(driver.leftTrigger(0.1).negate())
 		.and(inLaunchingTolerance).debounce(0.1, DebounceType.kFalling)
 		.whileTrue(s.shootWhenReadySqueeze());
+
+		driver.a()
+		.and(() -> s.ignoreHubState || hubActiveOrPassing.getAsBoolean())
+		.and(driver.leftTrigger(0.1).negate())
+		.and(inLaunchingTolerance).debounce(0.1, DebounceType.kFalling)
+		.whileTrue(s.presetShootWhenReadySqueeze());
+
+		driver.leftTrigger(0.1).and(driver.x()).whileTrue(s.shootWhenReady().alongWith(s.runIntakeIfDeployed()));
 
         driver.povDown().whileTrue(drive.brake());
 

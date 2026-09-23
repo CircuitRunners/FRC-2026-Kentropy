@@ -217,9 +217,48 @@ public class Superstructure extends SubsystemBase {
       });
     }
 
+    public Command presetShootWhenReady() {
+      return Commands.sequence(
+          Commands.runOnce(() -> maintainHeadingEpsilon = 0.00),
+          Commands.parallel(
+              shooter.followSetpointCommand(() -> 
+                Setpoint.withVelocitySetpoint(
+                Units.RPM.of(
+                ShotCalculator.getShooterSetpointForShot(ShotCalculator.trenchPresetDistance)).plus(shooterIncrement))),
+              hood.followSetpointCommand(() -> 
+                Setpoint.withPositionSetpoint(
+                Units.Degrees.of(
+                ShotCalculator.getHoodSetpointForShot(ShotCalculator.trenchPresetDistance)))),
+              Commands.sequence(
+              setStateCommand((state == State.INTAKING)
+                          ? State.SHOOTINTAKE
+                          : State.SHOOTING),
+              waitUntilSafeToShoot(),
+              Commands.parallel(
+                feeder.setpointCommand(Feeder.FEED_FORWARD),
+                Commands.waitUntil(() -> false)))
+      )).finallyDo(() -> {
+          feeder.setNeutralBrake(false);
+          feeder.applySetpoint(Feeder.IDLE);
+          shooter.applySetpoint(Shooter.IDLE);
+          hood.applySetpoint(Hood.ZERO);
+          maintainHeadingEpsilon = 0.25;
+          setState((state == State.SHOOTINTAKE) ? State.INTAKING : State.DEPLOYED);
+      });
+    }
+
     public Command shootWhenReadySqueeze() {
       return Commands.parallel(
         shootWhenReady(),
+        Commands.sequence(
+          waitUntilSafeToShoot(),
+          squeeze()
+        ));
+    }
+
+    public Command presetShootWhenReadySqueeze() {
+      return Commands.parallel(
+        presetShootWhenReady(),
         Commands.sequence(
           waitUntilSafeToShoot(),
           squeeze()

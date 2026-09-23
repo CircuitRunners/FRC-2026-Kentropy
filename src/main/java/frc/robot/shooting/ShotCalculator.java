@@ -80,10 +80,11 @@ public class ShotCalculator {
     // presets
     public static final double hubPresetDistance = 1.2;
     public static final double towerPresetDistance = 2.5;
-    public static final double trenchPresetDistance = 3.03;
+    public static final Pose2d trenchPreset = new Pose2d(Units.Meters.of(3.4), Units.Meters.of(6.8), new Rotation2d(Units.Radians.of(-1.16))).transformBy(ShooterConstants.robotToShooter);
+    public static final double trenchPresetDistance = trenchPreset.getTranslation().getDistance(FieldLayout.blueHubCenter);
     public static final double outpostPresetDistance = 4.84;
-
-    public static final Setpoint passingIdleSpeed = Setpoint.withVelocitySetpoint(Units.RPM.of(1000));
+    
+    public static final Setpoint passingIdleSpeed = Setpoint.withVelocitySetpoint(Units.RPM.of(1250));
     
 
 
@@ -296,12 +297,12 @@ public class ShotCalculator {
     }
 
         // interpolates distance to target for shooter setpoint along regression
-        private static double getShooterSetpointForShot(double range) {
+        public static double getShooterSetpointForShot(double range) {
             return RegressionMaps.kFlywheelAutoAimMap.get(range);
         }
 
         // interpolates distance to target for hood setpoint along regression
-        private static double getHoodSetpointForShot(double range) {
+        public static double getHoodSetpointForShot(double range) {
             return RegressionMaps.kHoodAutoAimMap.get(range);
         }
 
