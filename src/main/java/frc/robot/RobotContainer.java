@@ -12,6 +12,8 @@ import com.ctre.phoenix6.swerve.SwerveModule.DriveRequestType;
 import com.ctre.phoenix6.swerve.SwerveRequest;
 
 import choreo.auto.AutoFactory;
+import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.units.Units;
 import edu.wpi.first.wpilibj.DataLogManager;
 import edu.wpi.first.wpilibj.DriverStation;
@@ -123,6 +125,9 @@ public class RobotContainer {
 
         SmartDashboard.putData("Intake Zero To Deploy",
         new InstantCommand(() -> intakeDeploy.setCurrentPosition(IntakeDeployConstants.kDeployPosition)));
+
+        drive.resetPose(new Pose2d(3.4, 4.0, Rotation2d.kZero));
+
 
         //SmartDashboard.putData("Vision/Set Current Pose To Vision", resetToVisionPose());
 

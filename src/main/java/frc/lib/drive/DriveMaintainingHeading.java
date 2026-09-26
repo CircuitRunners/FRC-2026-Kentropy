@@ -6,12 +6,14 @@ import java.util.function.DoubleSupplier;
 import com.ctre.phoenix6.swerve.SwerveModule;
 import com.ctre.phoenix6.swerve.SwerveRequest;
 
+import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.units.Units;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj2.command.Command;
 import frc.lib.util.MathHelpers;
+import frc.lib.util.TunableNumber;
 import frc.robot.Robot;
 import frc.robot.RobotConstants;
 import frc.robot.shooting.ShotCalculator;
@@ -59,6 +61,8 @@ public class DriveMaintainingHeading extends Command{
     public final DoubleSupplier mEpsilonSupplier;
     private Optional<Rotation2d> mHeadingSetpoint = Optional.empty();
     private double mJoystickLastTouched = -1;
+    private final TunableNumber outreachDriveSpeedScalar =
+            new TunableNumber("Outreach Drive Speed Scalar", 0.3, true);
     
     private final SwerveRequest.FieldCentric driveNoHeading = 
         new SwerveRequest.FieldCentric()
@@ -83,9 +87,18 @@ public class DriveMaintainingHeading extends Command{
 
     @Override
     public void execute() {
-        double throttle = mThrottleSupplier.getAsDouble() * DriveConstants.kMaxSpeed.in(Units.MetersPerSecond);
-        double strafe = mStrafeSupplier.getAsDouble() * DriveConstants.kMaxSpeed.in(Units.MetersPerSecond);
-        double turnFieldFrame = mTurnSupplier.getAsDouble();
+        double speedScalar = MathUtil.clamp(outreachDriveSpeedScalar.get(), 0.0, 1.0);
+        double translationScalar = speedScalar;
+        double turnScalar = 0.5 + (0.5 * speedScalar);
+        double throttle =
+                mThrottleSupplier.getAsDouble()
+                        * DriveConstants.kMaxSpeed.in(Units.MetersPerSecond)
+                        * translationScalar;
+        double strafe =
+                mStrafeSupplier.getAsDouble()
+                        * DriveConstants.kMaxSpeed.in(Units.MetersPerSecond)
+                        * translationScalar;
+        double turnFieldFrame = mTurnSupplier.getAsDouble() * turnScalar;
         double epsilon = mEpsilonSupplier.getAsDouble();
         double throttleFieldFrame = RobotConstants.isRedAlliance ? throttle : -throttle;
         double strafeFieldFrame = RobotConstants.isRedAlliance ? strafe : -strafe;
