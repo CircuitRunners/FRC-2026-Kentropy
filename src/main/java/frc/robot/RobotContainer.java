@@ -73,7 +73,7 @@ public class RobotContainer {
     
 
     private Optional<Boolean> autoWinOverride = Optional.empty();
-    private boolean disableAutoSpinup = false;
+    private boolean disableAutoSpinup = true;
     private boolean disableStuff = false;
 
     public ShotCalculator getShotCalculator() {

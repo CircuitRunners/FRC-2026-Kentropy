@@ -32,9 +32,9 @@ public class ShooterConstants {
 
     public static TalonFXConfiguration getFXConfig() {
         TalonFXConfiguration config = new TalonFXConfiguration();
-        config.Slot1.kP = 15.0; //15.0;
-        config.Slot1.kS = 3.95; //4.8;
-        config.Slot1.kV = 0.1; //0.095;
+        config.Slot1.kP = 13.0; //15.0
+        config.Slot1.kS = 3.3; //3.95
+        config.Slot1.kV = 0.22; //.1
 
 		config.Slot2.kP = 0.35;
 		config.Slot2.kV = 0.124;

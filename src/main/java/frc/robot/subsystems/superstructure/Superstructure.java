@@ -268,6 +268,7 @@ public class Superstructure extends SubsystemBase {
     public Command squeeze() {
       return Commands.sequence(
         // Commands.waitUntil(() -> !stuffReady()),
+        Commands.waitSeconds(0.2),
         intakeDeploy.setpointCommandWithWait(IntakeDeploy.STOW).alongWith(intakeRollers.setpointCommand(IntakeRollers.SLOWTAKE)),
         Commands.waitUntil(() -> false))
         .withName("Squeeze")
