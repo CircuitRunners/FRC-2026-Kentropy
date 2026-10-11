@@ -377,6 +377,10 @@ public class Superstructure extends SubsystemBase {
 		  return SuperstructureConstants.CANRanges.BallTunnel.CAN.getDebounced();
 	  }
 
+    public boolean hopperFull() {
+      return SuperstructureConstants.CANRanges.Hopper.CAN.getDebounced() && stuffDone();
+    }
+
     private void setState(State nextState) {
       state = nextState;
     }

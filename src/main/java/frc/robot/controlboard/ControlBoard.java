@@ -74,9 +74,17 @@ public class ControlBoard {
                 (!s.headingLockToggle || s.atShotGoal() || RobotState.isAutonomous()
           ));
 
-        driver.leftTrigger(0.1).and(driver.x().negate())
+		Trigger hopperFull = new Trigger(() -> s.hopperFull());
+
+		Trigger intaking = driver.leftTrigger(0.1).and(driver.x().negate());
+
+        intaking
  				.whileTrue(
  						s.runIntakeIfDeployed());
+		
+		hopperFull.and(intaking)
+			.onTrue(
+				rumbleCommand(Units.Seconds.of(0.5)));
 
 		driver.rightTrigger(0.1).whileTrue(s.exhaust());
 
