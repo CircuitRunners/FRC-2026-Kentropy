@@ -41,7 +41,7 @@ public class VisionConstants {
           Units.inchesToMeters(13.320), 
           Units.inchesToMeters(9.538), 
           Units.inchesToMeters(15.163),
-          new Rotation3d(0, Math.toRadians(-27.0), Math.toRadians(0)));
+          new Rotation3d(0, Math.toRadians(-27.0), Math.toRadians(0.5)));
 
 
 
