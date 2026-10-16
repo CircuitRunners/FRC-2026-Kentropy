@@ -1,5 +1,7 @@
 package frc.lib.bases;
 
+import java.util.Set;
+
 import edu.wpi.first.units.BaseUnits;
 import edu.wpi.first.units.Units;
 import edu.wpi.first.units.measure.Angle;
@@ -206,6 +208,15 @@ public class ServoMotorSubsystem<IO extends MotorIO> extends MotorSubsystem<IO> 
 						nearPosition(BaseUnits.AngleUnit.of(setpoint.baseUnits))
 								|| new Trigger(() -> getStatorCurrent().gte(statorCurrentThreshold)).debounce(0.5).getAsBoolean())
 				.deadlineFor(setpointCommand(setpoint));
+	}
+
+	public Command offsetSetpointCommandWithWait(Angle angleOffset) {
+		return Commands.defer(() -> {
+			Angle targetPosition = getPosition().plus(angleOffset);
+
+			return setpointCommandWithWait(
+				Setpoint.withPositionSetpoint(targetPosition));
+		}, Set.of(this));
 	}
 
 	/**

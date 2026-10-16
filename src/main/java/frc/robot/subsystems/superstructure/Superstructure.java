@@ -9,6 +9,7 @@ import frc.lib.util.FieldLayout;
 import frc.lib.util.TunableNumber;
 import frc.robot.subsystems.superstructure.SuperstructureConstants.CANRanges.BallTunnel;
 import frc.robot.subsystems.superstructure.SuperstructureConstants.CANRanges.Hopper;
+import edu.wpi.first.math.filter.Debouncer;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.units.Units;
@@ -62,7 +63,7 @@ public class Superstructure extends SubsystemBase {
     public boolean headingLockToggle = true;
     public boolean nearTrench = false;
     public boolean ignoreHubState = false;
-    private boolean shouldUnjam = false;
+    private boolean intakeJammed = false;
 
     public double maintainHeadingEpsilon = 0.25;
 
@@ -73,6 +74,9 @@ public class Superstructure extends SubsystemBase {
     public Rotation2d headingSetpoint = new Rotation2d();
 
     public AngularVelocity shooterIncrement = Units.RPM.of(0.0);
+
+    private final Debouncer intakeMovingDebouncer =
+      new Debouncer(0.75, Debouncer.DebounceType.kRising);
 
 
     @Override
@@ -268,17 +272,18 @@ public class Superstructure extends SubsystemBase {
 
     public Command squeeze() {
       return Commands.sequence(
-          intakeDeploy.setpointCommandWithWait(IntakeDeploy.STOW).onlyWhile(() -> intakeDeploy.isMoving(Units.DegreesPerSecond.of(1.0))).handleInterrupt(() -> shouldUnjam = true),
+        Commands.parallel(
           Commands.sequence(
-            intakeDeploy.setpointCommandWithWait(Setpoint.withMotionMagicSetpoint(intakeDeploy.getPosition().minus(Units.Degrees.of(30.0)))).withTimeout(1.0),
-            intakeDeploy.setpointCommandWithWait(IntakeDeploy.STOW)).onlyIf(() -> shouldUnjam),
-        intakeRollers.setpointCommand(IntakeRollers.SLOWTAKE),
+            intakeDeploy.setpointCommandWithWait(IntakeDeploy.STOW).onlyWhile(() -> intakeMovingDebouncer.calculate(intakeDeploy.isMoving(Units.DegreesPerSecond.of(1)))).handleInterrupt(() -> intakeJammed = true),
+            Commands.sequence(
+              intakeDeploy.offsetSetpointCommandWithWait(Units.Degrees.of(-30.0)).finallyDo(() -> intakeJammed = false),
+              intakeDeploy.setpointCommandWithWait(IntakeDeploy.STOW)).onlyIf(() -> intakeJammed)),
+        intakeRollers.setpointCommand(IntakeRollers.SLOWTAKE)),
         Commands.waitUntil(() -> false))
         .withName("Squeeze")
         .finallyDo(() -> {
           intakeDeploy.applySetpoint(IntakeDeploy.DEPLOY);
-          intakeRollers.applySetpoint(IntakeRollers.IDLE);
-          shouldUnjam = false;}
+          intakeRollers.applySetpoint(IntakeRollers.IDLE);}
         );
     }
 
