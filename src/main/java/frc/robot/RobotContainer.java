@@ -13,6 +13,7 @@ import com.ctre.phoenix6.swerve.SwerveRequest;
 
 import choreo.auto.AutoFactory;
 import edu.wpi.first.units.Units;
+import edu.wpi.first.units.measure.AngularAcceleration;
 import edu.wpi.first.wpilibj.DataLogManager;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.RobotBase;
@@ -28,6 +29,7 @@ import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
 import frc.lib.command.ContinuousConditionalCommand;
 import frc.lib.drive.DriveMaintainingHeading;
 import frc.lib.logging.LogUtil;
+import frc.lib.io.MotorIO.Setpoint;
 import frc.lib.util.HubShiftUtil;
 import frc.lib.util.TunableNumber;
 import frc.robot.auto.AutoConstants;
@@ -73,8 +75,17 @@ public class RobotContainer {
     
 
     private Optional<Boolean> autoWinOverride = Optional.empty();
-    private boolean disableAutoSpinup = true;
+    private boolean disableAutoSpinup = false;
     private boolean disableStuff = false;
+
+    // Motion Magic Velocity acceleration limits for the default shooter command.
+    // The fast value is intentionally high enough that available torque/current is
+    // the practical limit once the shooter has already spun up.
+    private static final AngularAcceleration kShooterSlowAcceleration =
+        RotationsPerSecondPerSecond.of(20.0); // 2400 RPM/s
+    private static final AngularAcceleration kShooterFastAcceleration =
+        RotationsPerSecondPerSecond.of(9999.0); // Should have no limit on shooter accel
+    private static final double kShooterFastAccelerationThresholdRpm = 750.0;
 
     public ShotCalculator getShotCalculator() {
         return shotCalculator;
@@ -116,13 +127,16 @@ public class RobotContainer {
             new InstantCommand(() -> autoWinOverride = Optional.empty()));
 
         SmartDashboard.putData("Hub State/Ignore",
-        new InstantCommand(() -> superstructure.ignoreHubState = !superstructure.ignoreHubState));
+        new InstantCommand(() -> superstructure.ignoreHubState = !superstructure.ignoreHubState)
+        .ignoringDisable(true));
 
         SmartDashboard.putData("Shooter Idle/Toggle",
-        new InstantCommand(() -> disableAutoSpinup = !disableAutoSpinup));
+        new InstantCommand(() -> disableAutoSpinup = !disableAutoSpinup)
+        .ignoringDisable(true));
 
         SmartDashboard.putData("Intake Zero To Deploy",
-        new InstantCommand(() -> intakeDeploy.setCurrentPosition(IntakeDeployConstants.kDeployPosition)));
+        new InstantCommand(() -> intakeDeploy.setCurrentPosition(IntakeDeployConstants.kDeployPosition))
+        .ignoringDisable(true));
 
         //SmartDashboard.putData("Vision/Set Current Pose To Vision", resetToVisionPose());
 
@@ -137,19 +151,20 @@ public class RobotContainer {
         shooter.setDefaultCommand(
         new ContinuousConditionalCommand(
             shooter.setpointCommand(Shooter.IDLE),
-            shooter.followSetpointCommand(
-                () -> {
-                  var parameters = ShotCalculator.getInstance(drive).getParameters();
-                  var shift = HubShiftUtil.getShiftedShiftInfo();
-                  if (!parameters.passing()
-                      && (shift.active()
-                          || shift.remainingTime() < 5.0
-                          || superstructure.ignoreHubState)) {
-                    return superstructure.shooterSetpoint;
-                  } else {
-                    return ShotCalculator.passingIdleSpeed;
-                  }
-                }),
+            shooter.followSetpointCommand(this::getDefaultShooterSetpoint),
+            // shooter.followSetpointCommand(
+            //     () -> {
+            //       var parameters = ShotCalculator.getInstance(drive).getParameters();
+            //       var shift = HubShiftUtil.getShiftedShiftInfo();
+            //       if (!parameters.passing()
+            //           && (shift.active()
+            //               || shift.remainingTime() < 5.0
+            //               || superstructure.ignoreHubState)) {
+            //         return superstructure.shooterSetpoint;
+            //       } else {
+            //         return ShotCalculator.passingIdleSpeed;
+            //       }
+            //     }),
             () -> disableAutoSpinup));
 
         feeder.setDefaultCommand(
@@ -169,6 +184,32 @@ public class RobotContainer {
 		}) {
 			SmartDashboard.putData(s);
 		}
+    }
+
+    /**
+     * Uses the Talon's Motion Magic Velocity profile only while the default command
+     * owns the shooter. Initial spin-up and passing-idle transitions are gentle;
+     * shot-speed increases above 500 RPM use the high acceleration limit.
+     */
+    private Setpoint getDefaultShooterSetpoint() {
+        var parameters = ShotCalculator.getInstance(drive).getParameters();
+        var shift = HubShiftUtil.getShiftedShiftInfo();
+        boolean wantsHubSpeed = !parameters.passing()
+            && (shift.active() || shift.remainingTime() < 5.0 || superstructure.ignoreHubState);
+        AngularAcceleration acceleration = kShooterFastAcceleration;
+
+        var requestedVelocity = wantsHubSpeed
+            ? superstructure.shooterVelocitySetpoint
+            : ShotCalculator.passingIdleVelocity;
+        double currentRpm = shooter.getVelocity().in(RPM);
+        if (!(wantsHubSpeed && currentRpm > kShooterFastAccelerationThresholdRpm && requestedVelocity.in(RPM) > currentRpm)) {
+            acceleration = kShooterSlowAcceleration;
+        }
+        else {
+            acceleration = kShooterFastAcceleration;
+        }
+
+        return Setpoint.withMotionMagicVelocitySetpoint(requestedVelocity, acceleration);
     }
 
     private String getAutoOverrideState() {

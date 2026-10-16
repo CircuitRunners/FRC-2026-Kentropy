@@ -9,6 +9,7 @@ import frc.lib.util.FieldLayout;
 import frc.lib.util.TunableNumber;
 import frc.robot.subsystems.superstructure.SuperstructureConstants.CANRanges.BallTunnel;
 import frc.robot.subsystems.superstructure.SuperstructureConstants.CANRanges.Hopper;
+import edu.wpi.first.math.filter.Debouncer;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.units.Units;
@@ -19,6 +20,7 @@ import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import edu.wpi.first.wpilibj2.command.button.Trigger;
 import frc.lib.io.MotorIO.Setpoint;
 import frc.robot.Robot;
 import frc.robot.RobotConstants;
@@ -58,6 +60,7 @@ public class Superstructure extends SubsystemBase {
     private boolean driveReady = false;
     private boolean intakeDeployed = false;
     private boolean intakeBraked = false;
+    private boolean intakeJammed = false;
     public boolean shootOnTheMove = true; 
     public boolean headingLockToggle = true;
     public boolean nearTrench = false;
@@ -69,9 +72,14 @@ public class Superstructure extends SubsystemBase {
 
     public Setpoint hoodSetpoint = Hood.ZERO;
     public Setpoint shooterSetpoint = Shooter.STOP;
+    public AngularVelocity shooterVelocitySetpoint = Units.RPM.of(0.0);
     public Rotation2d headingSetpoint = new Rotation2d();
 
     public AngularVelocity shooterIncrement = Units.RPM.of(0.0);
+
+    private final Debouncer intakeMovingDebouncer =
+      new Debouncer(0.75, Debouncer.DebounceType.kRising);
+
 
 
     @Override
@@ -84,12 +92,11 @@ public class Superstructure extends SubsystemBase {
 
     public void updateShooterSetpoint() {
       // shooterSetpoint = Setpoint.withVelocitySetpoint(Units.RPM.of(new TunableNumber("Shooter Vel", 1600.0, true).get()));
-        shooterSetpoint = 
-            Setpoint.withVelocitySetpoint(
-              Units.RPM.of(
-              ShotCalculator.getInstance(drive)
-              .getParameters()
-              .flywheelSpeed()).plus(shooterIncrement));
+        shooterVelocitySetpoint = Units.RPM.of(
+            ShotCalculator.getInstance(drive)
+                .getParameters()
+                .flywheelSpeed()).plus(shooterIncrement);
+        shooterSetpoint = Setpoint.withVelocitySetpoint(shooterVelocitySetpoint);
     }
 
     public void updateHoodSetpoint() {
@@ -210,7 +217,7 @@ public class Superstructure extends SubsystemBase {
       )).finallyDo(() -> {
           feeder.setNeutralBrake(false);
           feeder.applySetpoint(Feeder.IDLE);
-          shooter.applySetpoint(Shooter.IDLE);
+          shooter.applySetpoint(shooterSetpoint);
           hood.applySetpoint(Hood.ZERO);
           maintainHeadingEpsilon = 0.25;
           setState((state == State.SHOOTINTAKE) ? State.INTAKING : State.DEPLOYED);
@@ -240,7 +247,7 @@ public class Superstructure extends SubsystemBase {
       )).finallyDo(() -> {
           feeder.setNeutralBrake(false);
           feeder.applySetpoint(Feeder.IDLE);
-          shooter.applySetpoint(Shooter.IDLE);
+          shooter.applySetpoint(shooterSetpoint);
           hood.applySetpoint(Hood.ZERO);
           maintainHeadingEpsilon = 0.25;
           setState((state == State.SHOOTINTAKE) ? State.INTAKING : State.DEPLOYED);
@@ -267,9 +274,12 @@ public class Superstructure extends SubsystemBase {
 
     public Command squeeze() {
       return Commands.sequence(
-        // Commands.waitUntil(() -> !stuffReady()),
-        Commands.waitSeconds(0.2),
-        intakeDeploy.setpointCommandWithWait(IntakeDeploy.STOW).alongWith(intakeRollers.setpointCommand(IntakeRollers.SLOWTAKE)),
+        Commands.parallel(
+          Commands.sequence(
+            intakeDeploy.setpointCommandWithWait(IntakeDeploy.STOW).onlyWhile(() -> intakeMovingDebouncer.calculate(intakeDeploy.isMoving(Units.DegreesPerSecond.of(1)))).handleInterrupt(() -> intakeJammed = true),
+            intakeDeploy.offsetSetpointCommandWithWait(Units.Degrees.of(-30.0)).onlyIf(() -> intakeJammed == true).finallyDo(() -> intakeJammed = false),
+            intakeDeploy.setpointCommandWithWait(IntakeDeploy.STOW)),
+        intakeRollers.setpointCommand(IntakeRollers.SLOWTAKE)),
         Commands.waitUntil(() -> false))
         .withName("Squeeze")
         .finallyDo(() -> {
@@ -332,13 +342,11 @@ public class Superstructure extends SubsystemBase {
     public Command stuff() {
       return Commands.repeatingSequence(
           Commands.waitUntil(() -> stuffReady()),
-          // Commands.runOnce(() -> feeder.setNeutralBrake(true)),
           feeder.followSetpointCommand(() -> Feeder.STUFF)
               .until(() -> stuffDone()),
           feeder.setpointCommand(Feeder.IDLE)
       .finallyDo(() -> {
         feeder.applySetpoint(Feeder.IDLE);
-        // feeder.setNeutralBrake(false);
       })).withName("Stuff");
 }
 

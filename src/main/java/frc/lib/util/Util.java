@@ -14,6 +14,8 @@ import edu.wpi.first.math.trajectory.Trajectory.State;
 import edu.wpi.first.units.AngleUnit;
 import edu.wpi.first.units.BaseUnits;
 import edu.wpi.first.units.DistanceUnit;
+import edu.wpi.first.units.Measure;
+import edu.wpi.first.units.Unit;
 import edu.wpi.first.units.Units;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.Distance;
@@ -105,7 +107,13 @@ public class Util {
                 * (transform.getX() * currentRotation.getCos()
                     - transform.getY() * currentRotation.getSin()),
         velocity.omegaRadiansPerSecond);
-  }
+  	}	
+
+  	public static <U extends Unit> Measure<U> absMeasure(Measure<U> measure){
+		return measure.abs(measure.unit()) >= 0
+				? measure
+				: measure.unaryMinus();
+	}
 
 	public static class DistanceAngleConverter {
 		private final Distance radius;

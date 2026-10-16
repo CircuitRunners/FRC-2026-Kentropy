@@ -33,6 +33,7 @@ import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.geometry.Twist2d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.units.Units;
+import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Distance;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import frc.lib.util.FieldLayout;
@@ -84,7 +85,8 @@ public class ShotCalculator {
     public static final double trenchPresetDistance = trenchPreset.getTranslation().getDistance(FieldLayout.blueHubCenter);
     public static final double outpostPresetDistance = 4.84;
     
-    public static final Setpoint passingIdleSpeed = Setpoint.withVelocitySetpoint(Units.RPM.of(1250));
+    public static final AngularVelocity passingIdleVelocity = Units.RPM.of(1400);
+    public static final Setpoint passingIdleSpeed = Setpoint.withVelocitySetpoint(passingIdleVelocity);
     
 
 

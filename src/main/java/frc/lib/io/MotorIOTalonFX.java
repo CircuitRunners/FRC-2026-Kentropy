@@ -9,6 +9,7 @@ import com.ctre.phoenix6.controls.DutyCycleOut;
 import com.ctre.phoenix6.controls.Follower;
 import com.ctre.phoenix6.controls.DynamicMotionMagicVoltage;
 import com.ctre.phoenix6.controls.MotionMagicTorqueCurrentFOC;
+import com.ctre.phoenix6.controls.MotionMagicVelocityTorqueCurrentFOC;
 import com.ctre.phoenix6.controls.NeutralOut;
 import com.ctre.phoenix6.controls.VelocityTorqueCurrentFOC;
 import com.ctre.phoenix6.controls.VelocityVoltage;
@@ -120,6 +121,12 @@ public class MotorIOTalonFX extends MotorIO {
 				dynamicMotionMagicVelocity,
 				dynamicMotionMagicAcceleration,
 				dynamicMotionMagicJerk));
+	}
+
+	@Override
+	protected void setMotionMagicVelocitySetpoint(
+			AngularVelocity mechanismVelocity, AngularAcceleration mechanismAcceleration) {
+		setControl(requestGetter.getMotionMagicVelocityRequest(mechanismVelocity, mechanismAcceleration));
 	}
 
 	public void setDynamicMotionMagicVelocity(AngularVelocity mechanismVelocity) {
@@ -322,6 +329,13 @@ public class MotorIOTalonFX extends MotorIO {
 
 		public ControlRequest getVelocityRequest(AngularVelocity mechanismVelocity) {
 			return new VelocityTorqueCurrentFOC(mechanismVelocity).withSlot(1);
+		}
+
+		public ControlRequest getMotionMagicVelocityRequest(
+				AngularVelocity mechanismVelocity, AngularAcceleration mechanismAcceleration) {
+			return new MotionMagicVelocityTorqueCurrentFOC(mechanismVelocity)
+					.withAcceleration(mechanismAcceleration)
+					.withSlot(1);
 		}
 
 		public ControlRequest getPositionRequest(Angle mechanismPosition) {

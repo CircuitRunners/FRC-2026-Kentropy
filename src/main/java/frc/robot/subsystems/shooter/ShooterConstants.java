@@ -48,7 +48,7 @@ public class ShooterConstants {
 		config.CurrentLimits.SupplyCurrentLowerTime = 0.3;
 
         config.TorqueCurrent.PeakForwardTorqueCurrent = 800;
-        config.TorqueCurrent.PeakReverseTorqueCurrent = -20;
+        config.TorqueCurrent.PeakReverseTorqueCurrent = -800;
         config.TorqueCurrent.TorqueNeutralDeadband = 0;
 
         config.Feedback.SensorToMechanismRatio = kGearing;
@@ -76,11 +76,11 @@ public class ShooterConstants {
 	}
 
     public static MotorIOTalonFX getMotorIO() {
-		// if (Robot.isReal()) {
+		if (Robot.isReal()) {
 			return new MotorIOTalonFX(getIOConfig());
-		// } else {
-		// 	return new MotorIOTalonFXSim(getIOConfig(), new RollerSim(getSimConstants()));
-		// }
+		} else {
+			return new MotorIOTalonFXSim(getIOConfig(), new RollerSim(getSimConstants()));
+		}
 	}
 
     public static RollerSimConstants getSimConstants() {
@@ -88,7 +88,7 @@ public class ShooterConstants {
 
 		simConstants.motor = DCMotor.getKrakenX60Foc(4);
 		simConstants.gearing = kGearing;
-		simConstants.momentOfInertia = 0.000000001;
+		simConstants.momentOfInertia = 0.010081;
 
 		return simConstants;
 	}
