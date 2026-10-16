@@ -115,6 +115,25 @@ public class ServoMotorSubsystem<IO extends MotorIO> extends MotorSubsystem<IO> 
 	}
 
 	/**
+	 * @param minVelocity the minimum velocity to be considered moving
+	 * @return True if moving, false if not
+	 */
+	public boolean isMoving(AngularVelocity minVelocity) {
+		return isMoving(minVelocity, Units.Amps.of(-999));
+	}
+
+	/**
+	 * @param minVelocity the minimum velocity to be considered moving, use degrees per second
+	 * @param minCurrent the minimum current to be considered moving
+	 * @return True if moving, false if not
+	 */
+	public boolean isMoving(AngularVelocity minVelocity, Current minCurrent) {
+		return (getVelocity().abs(Units.DegreesPerSecond) 
+			>= minVelocity.abs(Units.DegreesPerSecond)
+			&& getStatorCurrent().gte(minCurrent));
+	}
+
+	/**
 	 * Gets the current setpoint value of the MotorIO using units of the MotorIO.
 	 *
 	 * @return Setpoint in mechanism units.

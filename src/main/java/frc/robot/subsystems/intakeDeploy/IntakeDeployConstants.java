@@ -58,7 +58,7 @@ public class IntakeDeployConstants {
         config.CurrentLimits.StatorCurrentLimit = 120.0;
 
         config.CurrentLimits.SupplyCurrentLimitEnable = true;
-        config.CurrentLimits.SupplyCurrentLimit = 70;
+        config.CurrentLimits.SupplyCurrentLimit = 50;
         config.CurrentLimits.SupplyCurrentLowerTime = 0.5;
         config.CurrentLimits.SupplyCurrentLowerLimit = 40;
 

@@ -32,9 +32,9 @@ public class ShooterConstants {
 
     public static TalonFXConfiguration getFXConfig() {
         TalonFXConfiguration config = new TalonFXConfiguration();
-        config.Slot1.kP = 13.0; //15.0
-        config.Slot1.kS = 3.3; //3.95
-        config.Slot1.kV = 0.22; //.1
+        config.Slot1.kP = 11.0; 
+        config.Slot1.kS = 2.8; 
+        config.Slot1.kV = 0.19; 
 
 		config.Slot2.kP = 0.35;
 		config.Slot2.kV = 0.124;
@@ -52,7 +52,7 @@ public class ShooterConstants {
         config.TorqueCurrent.TorqueNeutralDeadband = 0;
 
         config.Feedback.SensorToMechanismRatio = kGearing;
-		config.Feedback.VelocityFilterTimeConstant = 0.005;
+		config.Feedback.VelocityFilterTimeConstant = 0.01;
 
 		config.MotorOutput.NeutralMode = NeutralModeValue.Coast;
 
