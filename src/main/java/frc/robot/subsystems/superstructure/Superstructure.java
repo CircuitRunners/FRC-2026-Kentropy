@@ -65,6 +65,7 @@ public class Superstructure extends SubsystemBase {
     public boolean headingLockToggle = true;
     public boolean nearTrench = false;
     public boolean ignoreHubState = false;
+    private boolean shouldUnjam = false;
 
     public double maintainHeadingEpsilon = 0.25;
 
@@ -277,14 +278,16 @@ public class Superstructure extends SubsystemBase {
         Commands.parallel(
           Commands.sequence(
             intakeDeploy.setpointCommandWithWait(IntakeDeploy.STOW).onlyWhile(() -> intakeMovingDebouncer.calculate(intakeDeploy.isMoving(Units.DegreesPerSecond.of(1)))).handleInterrupt(() -> intakeJammed = true),
-            intakeDeploy.offsetSetpointCommandWithWait(Units.Degrees.of(-30.0)).onlyIf(() -> intakeJammed == true).finallyDo(() -> intakeJammed = false),
-            intakeDeploy.setpointCommandWithWait(IntakeDeploy.STOW)),
+            Commands.sequence(
+              intakeDeploy.offsetSetpointCommandWithWait(Units.Degrees.of(-30.0)).finallyDo(() -> intakeJammed = false),
+              intakeDeploy.setpointCommandWithWait(IntakeDeploy.STOW)).onlyIf(() -> intakeJammed)),
         intakeRollers.setpointCommand(IntakeRollers.SLOWTAKE)),
         Commands.waitUntil(() -> false))
         .withName("Squeeze")
         .finallyDo(() -> {
           intakeDeploy.applySetpoint(IntakeDeploy.DEPLOY);
-          intakeRollers.applySetpoint(IntakeRollers.IDLE);}
+          intakeRollers.applySetpoint(IntakeRollers.IDLE);
+          shouldUnjam = false;}
         );
     }
 
