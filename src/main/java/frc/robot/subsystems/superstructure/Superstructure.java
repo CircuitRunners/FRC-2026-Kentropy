@@ -283,7 +283,8 @@ public class Superstructure extends SubsystemBase {
         .withName("Squeeze")
         .finallyDo(() -> {
           intakeDeploy.applySetpoint(IntakeDeploy.DEPLOY);
-          intakeRollers.applySetpoint(IntakeRollers.IDLE);}
+          intakeRollers.applySetpoint(IntakeRollers.IDLE);
+          intakeJammed = false;}
         );
     }
 

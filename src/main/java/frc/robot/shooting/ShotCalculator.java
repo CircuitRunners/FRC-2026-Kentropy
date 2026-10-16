@@ -84,7 +84,7 @@ public class ShotCalculator {
     public static final double trenchPresetDistance = trenchPreset.getTranslation().getDistance(FieldLayout.blueHubCenter);
     public static final double outpostPresetDistance = 4.84;
     
-    public static final Setpoint passingIdleSpeed = Setpoint.withVelocitySetpoint(Units.RPM.of(1250));
+    public static final Setpoint passingIdleSpeed = Setpoint.withVelocitySetpoint(Units.RPM.of(1400));
     
 
 
