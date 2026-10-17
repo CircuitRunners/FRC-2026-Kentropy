@@ -65,6 +65,7 @@ public class Superstructure extends SubsystemBase {
     public boolean headingLockToggle = true;
     public boolean nearTrench = false;
     public boolean ignoreHubState = false;
+    private boolean shouldUnjam = false;
 
     public double maintainHeadingEpsilon = 0.25;
 
@@ -285,7 +286,8 @@ public class Superstructure extends SubsystemBase {
         .withName("Squeeze")
         .finallyDo(() -> {
           intakeDeploy.applySetpoint(IntakeDeploy.DEPLOY);
-          intakeRollers.applySetpoint(IntakeRollers.IDLE);}
+          intakeRollers.applySetpoint(IntakeRollers.IDLE);
+          intakeJammed = false;}
         );
     }
 
