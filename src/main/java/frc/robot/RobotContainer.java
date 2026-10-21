@@ -44,6 +44,7 @@ import frc.robot.subsystems.intakeDeploy.IntakeDeploy;
 import frc.robot.subsystems.intakeDeploy.IntakeDeployConstants;
 import frc.robot.subsystems.intakeRollers.IntakeRollers;
 import frc.robot.subsystems.shooter.Shooter;
+import frc.robot.subsystems.shooter.ShooterConstants;
 import frc.robot.subsystems.superstructure.Superstructure;
 import frc.robot.subsystems.vision.Vision;
 import frc.robot.subsystems.vision.VisionConstants;
@@ -192,24 +193,30 @@ public class RobotContainer {
      * shot-speed increases above 500 RPM use the high acceleration limit.
      */
     private Setpoint getDefaultShooterSetpoint() {
-        var parameters = ShotCalculator.getInstance(drive).getParameters();
-        var shift = HubShiftUtil.getShiftedShiftInfo();
-        boolean wantsHubSpeed = !parameters.passing()
-            && (shift.active() || shift.remainingTime() < 5.0 || superstructure.ignoreHubState);
-        AngularAcceleration acceleration = kShooterFastAcceleration;
+        // var parameters = ShotCalculator.getInstance(drive).getParameters();
+        // var shift = HubShiftUtil.getShiftedShiftInfo();
+        // boolean wantsHubSpeed = !parameters.passing()
+        //     && (shift.active() || shift.remainingTime() < 5.0 || superstructure.ignoreHubState);
+        // AngularAcceleration acceleration = kShooterFastAcceleration;
 
-        var requestedVelocity = wantsHubSpeed
-            ? superstructure.shooterVelocitySetpoint
-            : ShotCalculator.passingIdleVelocity;
+        // var requestedVelocity = wantsHubSpeed
+        //     ? superstructure.shooterVelocitySetpoint
+        //     : ShotCalculator.passingIdleVelocity;
         double currentRpm = shooter.getVelocity().in(RPM);
-        if (!(wantsHubSpeed && currentRpm > kShooterFastAccelerationThresholdRpm && requestedVelocity.in(RPM) > currentRpm)) {
-            acceleration = kShooterSlowAcceleration;
-        }
-        else {
-            acceleration = kShooterFastAcceleration;
+        // if (!(wantsHubSpeed && currentRpm > kShooterFastAccelerationThresholdRpm && requestedVelocity.in(RPM) > currentRpm)) {
+        //     acceleration = kShooterSlowAcceleration;
+        // }
+        // else {
+        //     acceleration = kShooterFastAcceleration;
+        // }
+        
+        if (shooter.nearSetpointVelocity(Shooter.SPINUP) || currentRpm < ShooterConstants.kIdleSpinup.in(Units.RPM)) {
+            return Shooter.SPINUP;
+        } else {
+            return Setpoint.withCoastSetpoint();
         }
 
-        return Setpoint.withMotionMagicVelocitySetpoint(requestedVelocity, acceleration);
+        
     }
 
     private String getAutoOverrideState() {

@@ -75,7 +75,7 @@ public class Superstructure extends SubsystemBase {
     public AngularVelocity shooterVelocitySetpoint = Units.RPM.of(0.0);
     public Rotation2d headingSetpoint = new Rotation2d();
 
-    public AngularVelocity shooterIncrement = Units.RPM.of(0.0);
+    public AngularVelocity shooterIncrement = Units.RPM.of(25.0);
 
     private final Debouncer intakeMovingDebouncer =
       new Debouncer(0.75, Debouncer.DebounceType.kRising);
@@ -388,6 +388,10 @@ public class Superstructure extends SubsystemBase {
 
     public boolean hopperFull() {
       return SuperstructureConstants.CANRanges.Hopper.CAN.getDebounced() && stuffDone();
+    }
+
+    public boolean hopperMax() {
+      return hopperFull() && SuperstructureConstants.CANRanges.Hopper.CAN.getDebounceTime().gt(Units.Seconds.of(3));
     }
 
     private void setState(State nextState) {

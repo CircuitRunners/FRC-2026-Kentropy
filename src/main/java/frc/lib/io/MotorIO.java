@@ -225,6 +225,14 @@ public abstract class MotorIO implements Sendable {
 		return inputs.supplyCurrent;
 	}
 
+	public Current getTotalFollowerSupplyCurrent() {
+		double totalSupplyCurrents = 0.0;
+			for (int i = 0; i < followerInputs.length; i++) {
+				totalSupplyCurrents += followerInputs[i].supplyCurrent.in(Units.Amps);
+			}
+			return Units.Amps.of(totalSupplyCurrents);
+	}
+
 	/**
 	 * Gets the last read output voltage of the main motor.
 	 *
@@ -308,16 +316,16 @@ public abstract class MotorIO implements Sendable {
 		// 				return statorCurrents;
 		// 			},
 		// 			null);
-		// 	builder.addDoubleArrayProperty(
-		// 			"Followers/Supply Current:",
-		// 			() -> {
-		// 				double[] supplyCurrents = new double[followerInputs.length];
-		// 				for (int i = 0; i < followerInputs.length; i++) {
-		// 					supplyCurrents[i] = followerInputs[i].supplyCurrent.in(Units.Amps);
-		// 				}
-		// 				return supplyCurrents;
-		// 			},
-		// 			null);
+			// builder.addDoubleArrayProperty(
+			// 		"Followers/Supply Current:",
+			// 		() -> {
+			// 			double[] supplyCurrents = new double[followerInputs.length];
+			// 			for (int i = 0; i < followerInputs.length; i++) {
+			// 				supplyCurrents[i] = followerInputs[i].supplyCurrent.in(Units.Amps);
+			// 			}
+			// 			return supplyCurrents;
+			// 		},
+			// 		null);
 		// 	builder.addDoubleArrayProperty(
 		// 			"Followers/Motor Voltage:",
 		// 			() -> {

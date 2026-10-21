@@ -103,7 +103,6 @@ public class ControlBoard {
 		driver.a()
 		.and(() -> s.ignoreHubState || hubActiveOrPassing.getAsBoolean())
 		.and(driver.leftTrigger(0.1).negate())
-		.and(inLaunchingTolerance).debounce(0.1, DebounceType.kFalling)
 		.whileTrue(s.presetShootWhenReadySqueeze());
 
 		driver.leftTrigger(0.1).and(driver.rightTrigger(0.1)).whileTrue(s.shootWhenReady().alongWith(s.runIntakeIfDeployed()));

@@ -20,7 +20,7 @@
  "params":{
   "waypoints":[
     {"x":{"exp":"intakeEndLeft.x + greedyOffset", "val":8.477134323120117}, "y":{"exp":"intakeEndLeft.y", "val":4.7845}, "heading":{"exp":"intakeEndLeft.heading", "val":1.5707963267948966}, "intervals":38, "split":false, "fixTranslation":true, "fixHeading":true, "overrideIntervals":false},
-    {"x":{"exp":"leftBumpStart.x", "val":5.911522483825683}, "y":{"exp":"leftBumpStart.y", "val":5.5}, "heading":{"exp":"leftBumpStart.heading", "val":-0.5992892816814769}, "intervals":35, "split":false, "fixTranslation":true, "fixHeading":true, "overrideIntervals":false},
+    {"x":{"exp":"leftBumpIntermediate.x", "val":3.086160182952881}, "y":{"exp":"leftBumpIntermediate.y", "val":7.367389678955078}, "heading":{"exp":"leftBumpIntermediate.heading", "val":3.141592653589793}, "intervals":35, "split":false, "fixTranslation":true, "fixHeading":true, "overrideIntervals":false},
     {"x":{"exp":"leftBumpEnd.x", "val":2.4992945194244385}, "y":{"exp":"leftBumpEnd.y", "val":5.5}, "heading":{"exp":"leftBumpEnd.heading", "val":-0.5992892816814769}, "intervals":23, "split":true, "fixTranslation":true, "fixHeading":true, "overrideIntervals":false}],
   "constraints":[
     {"from":"first", "to":null, "data":{"type":"StopPoint", "props":{}}, "enabled":true},

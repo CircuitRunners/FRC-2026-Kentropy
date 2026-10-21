@@ -22,7 +22,7 @@ import frc.robot.Robot;
 public class FeederConstants {
     private static final double kGearing = (18.0 / 18.0);
 
-    public static final Voltage kFeedForwardVoltage = Volts.of(12.0);
+    public static final Voltage kFeedForwardVoltage = Volts.of(8.0);
     public static final Voltage kFeedBackwardVoltage = Volts.of(-4.0);
     public static final Voltage kStuffVoltage = Volts.of(0.84);
 
@@ -33,9 +33,9 @@ public class FeederConstants {
         config.CurrentLimits.StatorCurrentLimit = 120; 
 
         config.CurrentLimits.SupplyCurrentLimitEnable = true;
-		config.CurrentLimits.SupplyCurrentLimit = 60.0;
-		config.CurrentLimits.SupplyCurrentLowerLimit = 40.0;
-		config.CurrentLimits.SupplyCurrentLowerTime = 0.5;
+		config.CurrentLimits.SupplyCurrentLimit = 40.0;
+		// config.CurrentLimits.SupplyCurrentLowerLimit = 40.0;
+		// config.CurrentLimits.SupplyCurrentLowerTime = 0.5;
 
 		config.Voltage.PeakForwardVoltage = 12.0;
 		config.Voltage.PeakReverseVoltage = -12.0;

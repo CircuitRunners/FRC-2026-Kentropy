@@ -55,12 +55,12 @@ public class IntakeDeployConstants {
         config.Voltage.PeakReverseVoltage = -12;
 
         config.CurrentLimits.StatorCurrentLimitEnable = false;
-        config.CurrentLimits.StatorCurrentLimit = 120.0;
+        config.CurrentLimits.StatorCurrentLimit = 75.0;
 
         config.CurrentLimits.SupplyCurrentLimitEnable = true;
-        config.CurrentLimits.SupplyCurrentLimit = 50;
-        config.CurrentLimits.SupplyCurrentLowerTime = 0.5;
-        config.CurrentLimits.SupplyCurrentLowerLimit = 40;
+        config.CurrentLimits.SupplyCurrentLimit = 30;
+        // config.CurrentLimits.SupplyCurrentLowerTime = 0.5;
+        // config.CurrentLimits.SupplyCurrentLowerLimit = 40;
 
         config.Feedback.SensorToMechanismRatio = kGearing;
 

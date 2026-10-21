@@ -36,7 +36,7 @@ public class MotorSubsystem<IO extends MotorIO> extends SubsystemBase {
 	@Override
 	public void periodic() {
 		io.updateInputs();
-		Robot.batteryLogger.reportCurrentUsage(name, getSupplyCurrent().in(Units.Amps));
+		Robot.batteryLogger.reportCurrentUsage(name, getSupplyCurrent().in(Units.Amps), getFollowerSupplyCurrent().in(Units.Amps));
 		outputTelemetry();
 	}
 
@@ -92,6 +92,10 @@ public class MotorSubsystem<IO extends MotorIO> extends SubsystemBase {
 	 */
 	public Current getSupplyCurrent() {
 		return io.getSupplyCurrent();
+	}
+
+	public Current getFollowerSupplyCurrent() {
+		return io.getTotalFollowerSupplyCurrent();
 	}
 
 	/**

@@ -25,7 +25,7 @@ public class ShooterConstants {
     public static final double kGearing = 30.0 / 20.0;
     public static Transform2d robotToShooter = new Transform2d(Units.Inches.of(8.029), Units.Inches.of(0), Rotation2d.kZero);
 
-	public static final AngularVelocity kIdleSpinup = Units.RPM.of(1400);
+	public static final AngularVelocity kIdleSpinup = Units.RPM.of(1500);
 
     public static final AngularVelocity kEpsilonThreshold = Units.RPM.of(25.0);
 	public static final Time VELOCITY_THRESHOLD_DEBOUNCE_TIME = Units.Seconds.of(0.0);
@@ -39,13 +39,13 @@ public class ShooterConstants {
 		config.Slot2.kP = 0.35;
 		config.Slot2.kV = 0.124;
 
-        config.CurrentLimits.StatorCurrentLimitEnable = false; //Robot.isReal();
+        config.CurrentLimits.StatorCurrentLimitEnable = false;
         config.CurrentLimits.StatorCurrentLimit = 120.0;
 
-		config.CurrentLimits.SupplyCurrentLimitEnable = true; //Robot.isReal();	
-		config.CurrentLimits.SupplyCurrentLimit = 70.0;
-		config.CurrentLimits.SupplyCurrentLowerLimit = 60.0;
-		config.CurrentLimits.SupplyCurrentLowerTime = 0.3;
+		config.CurrentLimits.SupplyCurrentLimitEnable = true;
+		config.CurrentLimits.SupplyCurrentLimit = 35.0;
+		// config.CurrentLimits.SupplyCurrentLowerLimit = 60.0;
+		// config.CurrentLimits.SupplyCurrentLowerTime = 0.3;
 
         config.TorqueCurrent.PeakForwardTorqueCurrent = 800;
         config.TorqueCurrent.PeakReverseTorqueCurrent = -800;
