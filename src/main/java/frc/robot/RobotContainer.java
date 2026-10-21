@@ -210,9 +210,13 @@ public class RobotContainer {
         //     acceleration = kShooterFastAcceleration;
         // }
         
-        if (shooter.nearSetpointVelocity(Shooter.SPINUP) || currentRpm < ShooterConstants.kIdleSpinup.in(Units.RPM)) {
+        if (shooter.nearSetpointVelocity(Shooter.SPINUP) || (currentRpm < ShooterConstants.kIdleSpinup.in(Units.RPM) && currentRpm > kShooterFastAccelerationThresholdRpm)) {
             return Shooter.SPINUP;
-        } else {
+        }
+        else if (currentRpm < kShooterFastAccelerationThresholdRpm) {
+            return Setpoint.withMotionMagicVelocitySetpoint(Units.RPM.of(1500), kShooterSlowAcceleration);
+        }
+        else {
             return Setpoint.withCoastSetpoint();
         }
 
