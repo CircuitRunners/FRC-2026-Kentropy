@@ -25,34 +25,34 @@ public class ShooterConstants {
     public static final double kGearing = 30.0 / 20.0;
     public static Transform2d robotToShooter = new Transform2d(Units.Inches.of(8.029), Units.Inches.of(0), Rotation2d.kZero);
 
-	public static final AngularVelocity kIdleSpinup = Units.RPM.of(1400);
+	public static final AngularVelocity kIdleSpinup = Units.RPM.of(1500);
 
     public static final AngularVelocity kEpsilonThreshold = Units.RPM.of(25.0);
 	public static final Time VELOCITY_THRESHOLD_DEBOUNCE_TIME = Units.Seconds.of(0.0);
 
     public static TalonFXConfiguration getFXConfig() {
         TalonFXConfiguration config = new TalonFXConfiguration();
-        config.Slot1.kP = 15.0; //15.0;
-        config.Slot1.kS = 3.95; //4.8;
-        config.Slot1.kV = 0.1; //0.095;
+        config.Slot1.kP = 11.0; 
+        config.Slot1.kS = 2.8; 
+        config.Slot1.kV = 0.19; 
 
 		config.Slot2.kP = 0.35;
 		config.Slot2.kV = 0.124;
 
-        config.CurrentLimits.StatorCurrentLimitEnable = false; //Robot.isReal();
+        config.CurrentLimits.StatorCurrentLimitEnable = false;
         config.CurrentLimits.StatorCurrentLimit = 120.0;
 
-		config.CurrentLimits.SupplyCurrentLimitEnable = true; //Robot.isReal();	
-		config.CurrentLimits.SupplyCurrentLimit = 70.0;
-		config.CurrentLimits.SupplyCurrentLowerLimit = 60.0;
-		config.CurrentLimits.SupplyCurrentLowerTime = 0.3;
+		config.CurrentLimits.SupplyCurrentLimitEnable = true;
+		config.CurrentLimits.SupplyCurrentLimit = 35.0;
+		// config.CurrentLimits.SupplyCurrentLowerLimit = 60.0;
+		// config.CurrentLimits.SupplyCurrentLowerTime = 0.3;
 
         config.TorqueCurrent.PeakForwardTorqueCurrent = 800;
-        config.TorqueCurrent.PeakReverseTorqueCurrent = -20;
+        config.TorqueCurrent.PeakReverseTorqueCurrent = -800;
         config.TorqueCurrent.TorqueNeutralDeadband = 0;
 
         config.Feedback.SensorToMechanismRatio = kGearing;
-		config.Feedback.VelocityFilterTimeConstant = 0.005;
+		config.Feedback.VelocityFilterTimeConstant = 0.01;
 
 		config.MotorOutput.NeutralMode = NeutralModeValue.Coast;
 
@@ -76,11 +76,11 @@ public class ShooterConstants {
 	}
 
     public static MotorIOTalonFX getMotorIO() {
-		// if (Robot.isReal()) {
+		if (Robot.isReal()) {
 			return new MotorIOTalonFX(getIOConfig());
-		// } else {
-		// 	return new MotorIOTalonFXSim(getIOConfig(), new RollerSim(getSimConstants()));
-		// }
+		} else {
+			return new MotorIOTalonFXSim(getIOConfig(), new RollerSim(getSimConstants()));
+		}
 	}
 
     public static RollerSimConstants getSimConstants() {
@@ -88,7 +88,7 @@ public class ShooterConstants {
 
 		simConstants.motor = DCMotor.getKrakenX60Foc(4);
 		simConstants.gearing = kGearing;
-		simConstants.momentOfInertia = 0.000000001;
+		simConstants.momentOfInertia = 0.010081;
 
 		return simConstants;
 	}

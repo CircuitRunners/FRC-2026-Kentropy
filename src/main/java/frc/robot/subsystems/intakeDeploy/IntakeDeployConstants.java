@@ -23,7 +23,7 @@ import frc.robot.Ports;
 import frc.robot.Robot;
 
 public class IntakeDeployConstants {
-    public static final double kGearing = (50.0 / 8.0) * (36.0 / 12.0);
+    public static final double kGearing = 5.0 * 3.0 * (36.0 / 24.0) * (36.0 / 12.0);
 
     //Design has no exact angle values so we larp them then tune - true, except deploy is gonna be 0 cuz the intake is horizontal at that point
 	public static final Angle kDeployPosition = Units.Degrees.of(0);
@@ -38,14 +38,14 @@ public class IntakeDeployConstants {
     //tuning stuff: MUST LEARN FULLY - ctre docs have a guide on how to tune every type of subsystem on a robot (thats what I used)
     public static TalonFXConfiguration getFXConfig() {
         TalonFXConfiguration config = new TalonFXConfiguration();
-        config.Slot0.kP = 40.0;
-        config.Slot0.kI = 15.0;
+        config.Slot0.kP = 120.0;
+        config.Slot0.kI = 0.0;
         config.Slot0.kD = 0.0;
         config.Slot0.kS = 0.0;
-        config.Slot0.kG = 0.7;
+        config.Slot0.kG = 0.5;
 
         config.Slot0.GravityType = GravityTypeValue.Arm_Cosine;
-        config.Slot0.GravityArmPositionOffset = -0.005;
+        config.Slot0.GravityArmPositionOffset = 0.000;
         config.Slot0.StaticFeedforwardSign = StaticFeedforwardSignValue.UseVelocitySign;
 
 		config.MotionMagic.MotionMagicCruiseVelocity = kDefaultCruiseVelocity.in(Units.RotationsPerSecond);
@@ -55,12 +55,12 @@ public class IntakeDeployConstants {
         config.Voltage.PeakReverseVoltage = -12;
 
         config.CurrentLimits.StatorCurrentLimitEnable = false;
-        config.CurrentLimits.StatorCurrentLimit = 120.0;
+        config.CurrentLimits.StatorCurrentLimit = 75.0;
 
         config.CurrentLimits.SupplyCurrentLimitEnable = true;
-        config.CurrentLimits.SupplyCurrentLimit = 70;
-        config.CurrentLimits.SupplyCurrentLowerTime = 0.5;
-        config.CurrentLimits.SupplyCurrentLowerLimit = 40;
+        config.CurrentLimits.SupplyCurrentLimit = 30;
+        // config.CurrentLimits.SupplyCurrentLowerTime = 0.5;
+        // config.CurrentLimits.SupplyCurrentLowerLimit = 40;
 
         config.Feedback.SensorToMechanismRatio = kGearing;
 

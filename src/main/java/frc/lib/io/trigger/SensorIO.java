@@ -37,4 +37,8 @@ public abstract class SensorIO implements Sendable {
 		builder.addBooleanProperty(name + "/Input", this::get, null);
 		builder.addBooleanProperty(name + "/Input Debounced", this::getDebounced, null);
 	}
+
+	public Time getDebounceTime() {
+		return debounceTime;
+	}
 }

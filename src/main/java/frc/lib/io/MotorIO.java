@@ -86,6 +86,16 @@ public abstract class MotorIO implements Sendable {
 	protected abstract void setMotionMagicSetpoint(Angle mechanismPosition);
 
 	/**
+	 * Sets the motor to use Motion Magic Velocity control. The acceleration is part
+	 * of the control request, so it may change between setpoints.
+	 *
+	 * @param mechanismVelocity Mechanism velocity to target.
+	 * @param mechanismAcceleration Maximum profile acceleration.
+	 */
+	protected abstract void setMotionMagicVelocitySetpoint(
+			AngularVelocity mechanismVelocity, AngularAcceleration mechanismAcceleration);
+
+	/**
 	 * Sets the motor to go to a given velocity. Should not be called directly, only applied through Setpoints.
 	 *
 	 * @param mechanismVelocity Mechanism velocity to go to.
@@ -215,6 +225,14 @@ public abstract class MotorIO implements Sendable {
 		return inputs.supplyCurrent;
 	}
 
+	public Current getTotalFollowerSupplyCurrent() {
+		double totalSupplyCurrents = 0.0;
+			for (int i = 0; i < followerInputs.length; i++) {
+				totalSupplyCurrents += followerInputs[i].supplyCurrent.in(Units.Amps);
+			}
+			return Units.Amps.of(totalSupplyCurrents);
+	}
+
 	/**
 	 * Gets the last read output voltage of the main motor.
 	 *
@@ -246,6 +264,7 @@ public abstract class MotorIO implements Sendable {
 				AngleUnit positionUnit = unitType;
 				return positionUnit.ofBaseUnits(currentSetpoint.baseUnits).in(positionUnit);
 			case VELOCITY:
+			case MOTIONMAGIC_VELOCITY:
 				AngularVelocityUnit velocityUnit = unitType.per(time);
 				return velocityUnit.ofBaseUnits(currentSetpoint.baseUnits).in(velocityUnit);
 			case VOLTAGE:
@@ -297,16 +316,16 @@ public abstract class MotorIO implements Sendable {
 		// 				return statorCurrents;
 		// 			},
 		// 			null);
-		// 	builder.addDoubleArrayProperty(
-		// 			"Followers/Supply Current:",
-		// 			() -> {
-		// 				double[] supplyCurrents = new double[followerInputs.length];
-		// 				for (int i = 0; i < followerInputs.length; i++) {
-		// 					supplyCurrents[i] = followerInputs[i].supplyCurrent.in(Units.Amps);
-		// 				}
-		// 				return supplyCurrents;
-		// 			},
-		// 			null);
+			// builder.addDoubleArrayProperty(
+			// 		"Followers/Supply Current:",
+			// 		() -> {
+			// 			double[] supplyCurrents = new double[followerInputs.length];
+			// 			for (int i = 0; i < followerInputs.length; i++) {
+			// 				supplyCurrents[i] = followerInputs[i].supplyCurrent.in(Units.Amps);
+			// 			}
+			// 			return supplyCurrents;
+			// 		},
+			// 		null);
 		// 	builder.addDoubleArrayProperty(
 		// 			"Followers/Motor Voltage:",
 		// 			() -> {
@@ -362,6 +381,7 @@ public abstract class MotorIO implements Sendable {
 		IDLE,
 		VOLTAGE,
 		MOTIONMAGIC,
+		MOTIONMAGIC_VELOCITY,
 		VELOCITY,
 		DUTY_CYCLE,
 		POSITIONPID;
@@ -385,7 +405,7 @@ public abstract class MotorIO implements Sendable {
 		 */
 		public boolean isVelocityControl() {
 			return switch (this) {
-				case VELOCITY -> true;
+				case VELOCITY, MOTIONMAGIC_VELOCITY -> true;
 				default -> false;
 			};
 		}
@@ -459,6 +479,24 @@ public abstract class MotorIO implements Sendable {
 				return io;
 			};
 			return new Setpoint(applier, Mode.MOTIONMAGIC, motionMagicSetpoint.baseUnitMagnitude());
+		}
+
+		/**
+		 * Creates a setpoint that uses Motion Magic Velocity control. Its acceleration
+		 * is supplied per request rather than by reapplying motor configuration.
+		 *
+		 * @param velocitySetpoint Velocity to target in mechanism units.
+		 * @param acceleration Maximum profile acceleration in mechanism units.
+		 * @return A new Setpoint.
+		 */
+		public static Setpoint withMotionMagicVelocitySetpoint(
+				AngularVelocity velocitySetpoint, AngularAcceleration acceleration) {
+			UnaryOperator<MotorIO> applier = (MotorIO io) -> {
+				io.setMotionMagicVelocitySetpoint(velocitySetpoint, acceleration);
+				return io;
+			};
+			return new Setpoint(
+					applier, Mode.MOTIONMAGIC_VELOCITY, velocitySetpoint.baseUnitMagnitude());
 		}
 
 		/**

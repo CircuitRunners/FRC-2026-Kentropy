@@ -33,6 +33,7 @@ import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.geometry.Twist2d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.units.Units;
+import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Distance;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import frc.lib.util.FieldLayout;
@@ -84,7 +85,8 @@ public class ShotCalculator {
     public static final double trenchPresetDistance = trenchPreset.getTranslation().getDistance(FieldLayout.blueHubCenter);
     public static final double outpostPresetDistance = 4.84;
     
-    public static final Setpoint passingIdleSpeed = Setpoint.withVelocitySetpoint(Units.RPM.of(1250));
+    public static final AngularVelocity passingIdleVelocity = Units.RPM.of(1500);
+    public static final Setpoint passingIdleSpeed = Setpoint.withVelocitySetpoint(passingIdleVelocity);
     
 
 
@@ -174,19 +176,19 @@ public class ShotCalculator {
         Pose2d lookaheadPose = launcherPosition;
         double lookaheadLauncherToTargetDistance = launcherToTargetDistance;
 
-        for (int i = 0; i < 5; i++) {
-            timeOfFlight =
-                passing
-                    ? getPassingTimeOfFlightForShot(lookaheadLauncherToTargetDistance)
-                    : getTimeOfFlightForShot(lookaheadLauncherToTargetDistance);
-            double offsetX = launcherVelocity.vxMetersPerSecond * timeOfFlight;
-            double offsetY = launcherVelocity.vyMetersPerSecond * timeOfFlight;
-            lookaheadPose =
-                new Pose2d(
-                    launcherPosition.getTranslation().plus(new Translation2d(offsetX, offsetY)),
-                    launcherPosition.getRotation());
-            lookaheadLauncherToTargetDistance = target.getDistance(lookaheadPose.getTranslation());
-        }
+        // for (int i = 0; i < 5; i++) {
+        //     timeOfFlight =
+        //         passing
+        //             ? getPassingTimeOfFlightForShot(lookaheadLauncherToTargetDistance)
+        //             : getTimeOfFlightForShot(lookaheadLauncherToTargetDistance);
+        //     double offsetX = launcherVelocity.vxMetersPerSecond * timeOfFlight;
+        //     double offsetY = launcherVelocity.vyMetersPerSecond * timeOfFlight;
+        //     lookaheadPose =
+        //         new Pose2d(
+        //             launcherPosition.getTranslation().plus(new Translation2d(offsetX, offsetY)),
+        //             launcherPosition.getRotation());
+        //     lookaheadLauncherToTargetDistance = target.getDistance(lookaheadPose.getTranslation());
+        // }
 
         // Account for launcher being off center
         Pose2d lookaheadRobotPose =

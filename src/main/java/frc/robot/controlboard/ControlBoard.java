@@ -74,11 +74,19 @@ public class ControlBoard {
                 (!s.headingLockToggle || s.atShotGoal() || RobotState.isAutonomous()
           ));
 
-        driver.leftTrigger(0.1).and(driver.x().negate())
+		Trigger hopperFull = new Trigger(() -> s.hopperFull());
+
+		Trigger intaking = driver.leftTrigger(0.1).and(driver.rightTrigger().negate());
+
+        intaking
  				.whileTrue(
  						s.runIntakeIfDeployed());
+		
+		hopperFull.and(intaking)
+			.onTrue(
+				rumbleCommand(Units.Seconds.of(0.5)));
 
-		driver.rightTrigger(0.1).whileTrue(s.exhaust());
+		driver.x().whileTrue(s.exhaust());
 
         driver.leftBumper().onTrue(s.stowIntake());
 
@@ -86,7 +94,7 @@ public class ControlBoard {
 
 		driver.rightStick().onTrue(Commands.runOnce(() -> superstructure.changeIncrement(12.5)));
 
-        driver.x()
+        driver.rightTrigger(0.1)
 		.and(() -> s.ignoreHubState || hubActiveOrPassing.getAsBoolean())
 		.and(driver.leftTrigger(0.1).negate())
 		.and(inLaunchingTolerance).debounce(0.1, DebounceType.kFalling)
@@ -95,10 +103,9 @@ public class ControlBoard {
 		driver.a()
 		.and(() -> s.ignoreHubState || hubActiveOrPassing.getAsBoolean())
 		.and(driver.leftTrigger(0.1).negate())
-		.and(inLaunchingTolerance).debounce(0.1, DebounceType.kFalling)
 		.whileTrue(s.presetShootWhenReadySqueeze());
 
-		driver.leftTrigger(0.1).and(driver.x()).whileTrue(s.shootWhenReady().alongWith(s.runIntakeIfDeployed()));
+		driver.leftTrigger(0.1).and(driver.rightTrigger(0.1)).whileTrue(s.shootWhenReady().alongWith(s.runIntakeIfDeployed()));
 
         driver.povDown().whileTrue(drive.brake());
 
