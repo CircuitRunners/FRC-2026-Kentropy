@@ -370,7 +370,7 @@ public class Superstructure extends SubsystemBase {
 }
 
     public boolean shouldHeadingLock() {
-      return (headingLockToggle && (ControlBoardConstants.mDriverController.rightTrigger(0.1).getAsBoolean() || ControlBoardConstants.mDriverController.b().getAsBoolean()));
+      return false;//(headingLockToggle && (ControlBoardConstants.mDriverController.rightTrigger(0.1).getAsBoolean() || ControlBoardConstants.mDriverController.b().getAsBoolean()));
     }
 
     public Command setIntakeStatus(boolean status) {
