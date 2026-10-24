@@ -154,31 +154,31 @@ public class RobotContainer {
         autoShootAllFuelTime.addOption("1.5s", 1.5);
         SmartDashboard.putData("Auto Shoot All Fuel Time", autoShootAllFuelTime);
 
-        shooter.setDefaultCommand(
-        new ContinuousConditionalCommand(
-            shooter.setpointCommand(Shooter.IDLE),
-            shooter.followSetpointCommand(this::getDefaultShooterSetpoint),
-            // shooter.followSetpointCommand(
-            //     () -> {
-            //       var parameters = ShotCalculator.getInstance(drive).getParameters();
-            //       var shift = HubShiftUtil.getShiftedShiftInfo();
-            //       if (!parameters.passing()
-            //           && (shift.active()
-            //               || shift.remainingTime() < 5.0
-            //               || superstructure.ignoreHubState)) {
-            //         return superstructure.shooterSetpoint;
-            //       } else {
-            //         return ShotCalculator.passingIdleSpeed;
-            //       }
-            //     }),
-            () -> disableAutoSpinup));
+        // shooter.setDefaultCommand(
+        // new ContinuousConditionalCommand(
+        //     shooter.setpointCommand(Shooter.IDLE),
+        //     shooter.followSetpointCommand(this::getDefaultShooterSetpoint),
+        //     // shooter.followSetpointCommand(
+        //     //     () -> {
+        //     //       var parameters = ShotCalculator.getInstance(drive).getParameters();
+        //     //       var shift = HubShiftUtil.getShiftedShiftInfo();
+        //     //       if (!parameters.passing()
+        //     //           && (shift.active()
+        //     //               || shift.remainingTime() < 5.0
+        //     //               || superstructure.ignoreHubState)) {
+        //     //         return superstructure.shooterSetpoint;
+        //     //       } else {
+        //     //         return ShotCalculator.passingIdleSpeed;
+        //     //       }
+        //     //     }),
+        //     () -> disableAutoSpinup));
 
-        feeder.setDefaultCommand(
-            new ContinuousConditionalCommand(
-                feeder.setpointCommand(Feeder.IDLE),
-                superstructure.stuff(),
-                () -> disableStuff)
-        );
+        // feeder.setDefaultCommand(
+        //     new ContinuousConditionalCommand(
+        //         feeder.setpointCommand(Feeder.IDLE),
+        //         superstructure.stuff(),
+        //         () -> disableStuff)
+        // );
 
         for (SubsystemBase s : new SubsystemBase[] {
 	// 		// intakeDeploy,

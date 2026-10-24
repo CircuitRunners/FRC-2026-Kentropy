@@ -62,7 +62,7 @@ public class DriveMaintainingHeading extends Command{
     private Optional<Rotation2d> mHeadingSetpoint = Optional.empty();
     private double mJoystickLastTouched = -1;
     private final TunableNumber outreachDriveSpeedScalar =
-            new TunableNumber("Outreach Drive Speed Scalar", 0.3, true);
+            new TunableNumber("Outreach Drive Speed Multiplier", 0.3, true);
     
     private final SwerveRequest.FieldCentric driveNoHeading = 
         new SwerveRequest.FieldCentric()

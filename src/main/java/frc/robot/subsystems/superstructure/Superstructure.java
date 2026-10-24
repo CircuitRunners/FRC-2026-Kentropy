@@ -9,6 +9,7 @@ import frc.lib.util.FieldLayout;
 import frc.lib.util.TunableNumber;
 import frc.robot.subsystems.superstructure.SuperstructureConstants.CANRanges.BallTunnel;
 import frc.robot.subsystems.superstructure.SuperstructureConstants.CANRanges.Hopper;
+import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.filter.Debouncer;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
@@ -77,6 +78,9 @@ public class Superstructure extends SubsystemBase {
     public Rotation2d headingSetpoint = new Rotation2d();
 
     public AngularVelocity shooterIncrement = Units.RPM.of(25.0);
+
+    public TunableNumber shooterRPM = new TunableNumber("Shooter RPM", 200.0, true);
+    public TunableNumber hoodAngle = new TunableNumber("Hood Angle", 9.0, true);
 
     private final Debouncer intakeMovingDebouncer =
       new Debouncer(0.75, Debouncer.DebounceType.kRising);
@@ -232,11 +236,11 @@ public class Superstructure extends SubsystemBase {
               shooter.followSetpointCommand(() -> 
                 Setpoint.withVelocitySetpoint(
                 Units.RPM.of(
-                ShotCalculator.getShooterSetpointForShot(ShotCalculator.trenchPresetDistance)).plus(shooterIncrement))),
+                getShooterRPM()))),
               hood.followSetpointCommand(() -> 
                 Setpoint.withPositionSetpoint(
                 Units.Degrees.of(
-                ShotCalculator.getHoodSetpointForShot(ShotCalculator.trenchPresetDistance)))),
+                getHoodAngle()))),
               Commands.sequence(
               setStateCommand((state == State.INTAKING)
                           ? State.SHOOTINTAKE
@@ -253,6 +257,18 @@ public class Superstructure extends SubsystemBase {
           maintainHeadingEpsilon = 0.25;
           setState((state == State.SHOOTINTAKE) ? State.INTAKING : State.DEPLOYED);
       });
+    }
+
+    private double getShooterRPM() {
+      double rpm = shooterRPM.get();
+      rpm = Math.min(rpm, 1700.0);
+      return rpm;
+    }
+
+    private double getHoodAngle() {
+      double angle = hoodAngle.get();
+      angle = MathUtil.clamp(angle, 9.0, 38.0);
+      return angle;
     }
 
     public Command shootWhenReadySqueeze() {
