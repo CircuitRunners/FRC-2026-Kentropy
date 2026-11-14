@@ -252,7 +252,7 @@ public class Superstructure extends SubsystemBase {
       )).finallyDo(() -> {
           feeder.setNeutralBrake(false);
           feeder.applySetpoint(Feeder.IDLE);
-          shooter.applySetpoint(shooterSetpoint);
+          shooter.applySetpoint(Shooter.IDLE);
           hood.applySetpoint(Hood.ZERO);
           maintainHeadingEpsilon = 0.25;
           setState((state == State.SHOOTINTAKE) ? State.INTAKING : State.DEPLOYED);
