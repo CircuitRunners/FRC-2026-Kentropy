@@ -1,0 +1,69 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "org.littletonrobotics.akit",
+    "module": "akit-autolog",
+    "version": "27.0.0-alpha-8",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.4.1"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 25,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api"
+      },
+      "files": [
+        {
+          "name": "akit-autolog-27.0.0-alpha-8.jar",
+          "url": "akit-autolog-27.0.0-alpha-8.jar",
+          "size": 6544,
+          "sha512": "e690330dcfd1afede717e65c9fb00411f84c95fdc5fe0d24f0ae84e4099b0da4343c48e1209051eb5e7bc92df3e8971d3b530997a41ad11f429b730e165b1978",
+          "sha256": "b6ddb74fc8f253f47abfb886db7c159cd672c8c66dca27f933bd0e81a9e3a3dc",
+          "sha1": "85601bf7e199d40506e06539ae379a9117bd693f",
+          "md5": "8dd6c4b71774cfeef5634ce40170a6ab"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 25,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "dependencies": [
+        {
+          "group": "com.squareup",
+          "module": "javapoet",
+          "version": {
+            "requires": "1.13.0"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "akit-autolog-27.0.0-alpha-8.jar",
+          "url": "akit-autolog-27.0.0-alpha-8.jar",
+          "size": 6544,
+          "sha512": "e690330dcfd1afede717e65c9fb00411f84c95fdc5fe0d24f0ae84e4099b0da4343c48e1209051eb5e7bc92df3e8971d3b530997a41ad11f429b730e165b1978",
+          "sha256": "b6ddb74fc8f253f47abfb886db7c159cd672c8c66dca27f933bd0e81a9e3a3dc",
+          "sha1": "85601bf7e199d40506e06539ae379a9117bd693f",
+          "md5": "8dd6c4b71774cfeef5634ce40170a6ab"
+        }
+      ]
+    }
+  ]
+}

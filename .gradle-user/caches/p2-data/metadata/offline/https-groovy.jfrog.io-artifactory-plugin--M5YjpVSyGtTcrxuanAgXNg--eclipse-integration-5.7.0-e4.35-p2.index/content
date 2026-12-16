@@ -1,0 +1,4 @@
+#Mon Mar 31 14:45:38 CDT 2025
+artifact.repository.factory.order=artifacts.xml.xz,artifacts.xml,\!
+metadata.repository.factory.order=content.xml.xz,content.xml,\!
+version=1

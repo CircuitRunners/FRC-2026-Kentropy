@@ -1,0 +1,100 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "com.diffplug.spotless",
+    "module": "spotless-lib",
+    "version": "4.6.2",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.4.1"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 17,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api"
+      },
+      "files": [
+        {
+          "name": "spotless-lib-4.6.2.jar",
+          "url": "spotless-lib-4.6.2.jar",
+          "size": 617740,
+          "sha512": "d7c0397721a801ce1576f34bcdc1942781216c92a963e631d3bd1821af2043465e1d6c264aea82ae1e8f707c058c872af8ae175179511266fbbc35be3c3b062f",
+          "sha256": "cdb34b6492938b076b1c84412e9c3cfafbda5d7a06956b5b910e44f82b3e6779",
+          "sha1": "41fe3a530cdbe838b726d39654831bd5f8929f27",
+          "md5": "ebf79786e83453907b6542781cd9fbb3"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 17,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "spotless-lib-4.6.2.jar",
+          "url": "spotless-lib-4.6.2.jar",
+          "size": 617740,
+          "sha512": "d7c0397721a801ce1576f34bcdc1942781216c92a963e631d3bd1821af2043465e1d6c264aea82ae1e8f707c058c872af8ae175179511266fbbc35be3c3b062f",
+          "sha256": "cdb34b6492938b076b1c84412e9c3cfafbda5d7a06956b5b910e44f82b3e6779",
+          "sha1": "41fe3a530cdbe838b726d39654831bd5f8929f27",
+          "md5": "ebf79786e83453907b6542781cd9fbb3"
+        }
+      ]
+    },
+    {
+      "name": "javadocElements",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "javadoc",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "spotless-lib-4.6.2-javadoc.jar",
+          "url": "spotless-lib-4.6.2-javadoc.jar",
+          "size": 657157,
+          "sha512": "1350b8ac413bb826fbc34bce322334e648f9e7956e2ca0c7ae82f3f130974b59117878680baf35eb2be7f1ae86877cf10b3c940358fe4688e83f2c873e2df8e3",
+          "sha256": "5fb73dc05234c15c55f0e4f46fae561277b506fa0a871c1e503f314a6e71d526",
+          "sha1": "3f0fcc5f3f48c7ede31f2003e985b0138d2c5add",
+          "md5": "f858299fb18310e0ad64b69a9500a4d4"
+        }
+      ]
+    },
+    {
+      "name": "sourcesElements",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "spotless-lib-4.6.2-sources.jar",
+          "url": "spotless-lib-4.6.2-sources.jar",
+          "size": 281865,
+          "sha512": "f24c8458400a9cc91e465a9efe0cd31fe37b7e3c1cbd147ccbed7d81ed7c0133a50b99724c6bf706842f582e21864837da545ce8fcffd359f0c94423f689b886",
+          "sha256": "7f2e3b208ea1a07f9d6b228c5d96978ff5a23c3ff22c168a4e21e28cc98c3b62",
+          "sha1": "771def4c6acf51a2ce96f1582b226a05103064db",
+          "md5": "78026c24e8a6f3eeeb5c2058e6b831e3"
+        }
+      ]
+    }
+  ]
+}
