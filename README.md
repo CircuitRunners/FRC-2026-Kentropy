@@ -1,7 +1,7 @@
 # FRC-2026-Kentropy
 Code for 1002's 2026 offseason 2910-inspired robot, Kentropy.
 
-![Robot Image](/Kentropy.png)
+![Robot Image](/Kentropy.JPG)
 
 ## Credit to:
 - 1678:
